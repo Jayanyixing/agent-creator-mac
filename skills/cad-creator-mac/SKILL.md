@@ -1,6 +1,6 @@
 ---
 name: cad-creator-mac
-description: 在 macOS 上用 cad-dxf MCP 或 ezdxf 处理 DXF，用 AutoCAD 桌面和 AutoLISP 编辑 DWG、建模与打印，用 SketchUp MCP 建模与保存原生 SKP，以及全套 Blender 5.2+/5.3（SKP 导入、Metal Cycles/EEVEE 渲染、Live MCP 操控及内置 28 个 3D 全流程子技能）。
+description: 在 macOS 上用 cad-dxf MCP 或 ezdxf 处理 DXF，用 AutoCAD 桌面和 AutoLISP 编辑 DWG、建模与打印，核验关键几何、交付文件版本及可选 PDF 叠图。支持 SketchUp MCP 建模与保存原生 SKP，以及全套 Blender 5.2+/5.3（SKP 导入、Metal Cycles/EEVEE 渲染、Live MCP 操控及内置 28 个 3D 全流程子技能）。
 license: MIT
 ---
 
@@ -8,7 +8,9 @@ license: MIT
 
 ## 选择工作方式
 
-- **需要可复用规则验收或检查 DXF 局部改图范围时**，用[可选 DXF 验收](references/dxf-qa.md)输出只读报告。保留原有 DWG 重开与最终 PDF 核查。
+- **查关键位置或局部修改范围时**，按批准底图或任务书写 [DXF 验收规则](references/dxf-qa.md)，核对轴线端点、弧墙半径、标高文字或同源改图范围。移动墙或轴线时应核对端点坐标。
+- **正式交付 DWG、DXF 或 PDF 时**，对准备复核的文件建立[交付版本记录](references/delivery-review.md)，注明布局、页码及检查项。完成 DWG 重开、尺寸实测及 PDF 视觉检查后再验证版本；对已变化的文件重新复核。
+- **需要对照两版 PDF 时**，按[可选 PDF 叠图](references/pdf-overlay.md)逐页对齐并定位差异。线宽、字体和打印比例按最终纸面核验；预期外观一致的重打件可逐页渲染比对。
 
 - **常规 DXF 与 DXF→DWG 优先走无界面流程。** 用 [cad-dxf MCP 操作指南](references/headless-dxf.md) 创建、查询、修改和回读 DXF；缺少 MCP 时，沿用已可用的 `ezdxf` 环境处理 DXF。需要将规则 DXF 转为原生 DWG 时，优先调用 [dxf_to_dwg.py](scripts/dxf_to_dwg.py)（基于 macOS AutoCAD 自带 `AcCoreConsole.app` 无界面转存并只读回读校验），无需拉起 AutoCAD 桌面端。
 - **需要交互式原生 CAD 时再进入桌面流程。** 用户明确要求操作 AutoCAD 桌面端，或任务需要保留 DWG 既有布局手动调整、创建 AutoCAD 原生三维实体、使用既有布局交互打印时，使用下文的 AutoCAD 桌面操作。用户指定 AutoLISP 或原生打印时，按指定工序执行。

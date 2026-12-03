@@ -63,6 +63,13 @@ def linear_dimension(entity, tolerance):
     return measured, abs(shown - measured * factor) <= tolerance
 
 
+def endpoint_xyz(point):
+    if not isinstance(point, list) or len(point) not in (2, 3):
+        raise ValueError("Expected an endpoint as [x,y] or [x,y,z]")
+    coords = [finite(value) for value in point]
+    return coords if len(coords) == 3 else coords + [0]
+
+
 def run_rules(doc, contract, findings):
     checked_fields(contract, ("units", "checks"))
     if type(contract["units"]) is not int or contract["units"] <= 0:
@@ -84,17 +91,27 @@ def run_rules(doc, contract, findings):
                 raise ValueError("count requires a type, layer and nonnegative integer")
             actual = sum(e.dxftype() == rule["type"].upper() and e.dxf.layer.casefold() == rule["layer"].casefold() for e in model)
             ok = actual == expected
-        elif kind in ("length", "dimension", "closed"):
-            checked_fields(rule, ("kind", "expected", "handle") + (() if kind == "closed" else ("tolerance",)))
+        elif kind in ("length", "dimension", "closed", "endpoints", "radius", "text"):
+            exact = kind in ("closed", "text")
+            checked_fields(rule, ("kind", "expected", "handle") + (() if exact else ("tolerance",)))
+            if not exact and finite(rule["tolerance"]) <= 0:
+                raise ValueError("tolerance must be positive")
             key = handle(rule["handle"])
             item["handle"] = key
             if kind == "closed":
                 if type(expected) is not bool:
                     raise ValueError("closed requires a boolean")
+            elif kind == "text":
+                if not isinstance(expected, str):
+                    raise ValueError("text requires a string")
+            elif kind == "endpoints":
+                if not isinstance(expected, list) or len(expected) != 2:
+                    raise ValueError("endpoints requires a start point and an end point")
+                expected = [endpoint_xyz(point) for point in expected]
             else:
                 finite(expected)
-                if finite(rule["tolerance"]) <= 0:
-                    raise ValueError("tolerance must be positive")
+                if kind == "radius" and expected <= 0:
+                    raise ValueError("radius requires a positive expected value")
             entity = by_handle.get(key)
             if entity is None:
                 findings.append(dict(item, status="failed", reason="Handle not found in model space"))
@@ -103,6 +120,12 @@ def run_rules(doc, contract, findings):
             try:
                 if kind == "length" and dtype == "LINE":
                     actual = finite((entity.dxf.end - entity.dxf.start).magnitude)
+                elif kind == "radius" and dtype in ("ARC", "CIRCLE"):
+                    actual = finite(entity.dxf.radius)
+                elif kind == "endpoints" and dtype == "LINE":
+                    actual = [[finite(c) for c in p] for p in (entity.dxf.start, entity.dxf.end)]
+                elif kind == "text" and dtype in ("TEXT", "MTEXT"):
+                    actual = entity.plain_text()
                 elif kind == "dimension" and dtype == "DIMENSION":
                     actual, display_ok = linear_dimension(entity, rule["tolerance"])
                     item["manual_text_consistent"] = display_ok
@@ -114,7 +137,12 @@ def run_rules(doc, contract, findings):
             except (NotImplementedError, ValueError, TypeError, ezdxf.DXFError) as exc:
                 findings.append(dict(item, status="pending", reason=str(exc)))
                 continue
-            ok = actual == expected if kind == "closed" else abs(actual - expected) <= rule["tolerance"]
+            if kind == "endpoints":
+                ok = all(math.dist(a, b) <= rule["tolerance"] for a, b in zip(actual, expected))
+            elif exact:
+                ok = actual == expected
+            else:
+                ok = abs(actual - expected) <= rule["tolerance"]
             ok = ok and item.get("manual_text_consistent", True)
         else:
             raise ValueError(f"Unsupported check kind: {kind}")

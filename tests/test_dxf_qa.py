@@ -80,6 +80,49 @@ class DxfQaTest(unittest.TestCase):
         self.rules["checks"] = []
         self.cli("pending", "check", self.before, "--rules", self.rules_file())
 
+    def test_equal_length_axis_moved_in_plan(self):
+        self.rules["checks"].append({"kind": "endpoints", "handle": self.wall,
+                                     "expected": [[0, 0], [3000, 0, 0]], "tolerance": 0.1})
+        self.cli("passed", "check", self.before, "--rules", self.rules_file())
+        self.doc.entitydb[self.wall].translate(300, 0, 0)
+        self.doc.saveas(self.after)
+        result = self.cli("failed", "check", self.after, "--rules", self.rules_file())
+        failed = [f for f in result["findings"] if f["status"] == "failed"]
+        self.assertEqual([f["check"] for f in failed], ["endpoints"])
+        self.assertEqual(failed[0]["actual"], [[300, 0, 0], [3300, 0, 0]])
+
+    def test_endpoint_order_z_and_invalid_coordinates(self):
+        rule = {"kind": "endpoints", "handle": self.wall, "tolerance": 0.1}
+        self.rules["checks"] = [rule]
+        for points, status in [([[3000, 0], [0, 0]], "failed"),
+                               ([[0, 0, 1], [3000, 0]], "failed"),
+                               ([[0, 0.05], [3000, 0]], "passed"),
+                               ([[False, 0], [3000, 0]], "pending")]:
+            with self.subTest(points=points):
+                rule["expected"] = points
+                self.cli(status, "check", self.before, "--rules", self.rules_file())
+
+    def test_radius_and_text_rules(self):
+        msp = self.doc.modelspace()
+        arc = msp.add_arc((10, 20), 3500, 15, 60)
+        circle = msp.add_circle((5, 5), 10)
+        label = msp.add_text("+0.000")
+        note = msp.add_mtext(r"入口\P一层")
+        self.doc.saveas(self.after)
+        self.rules["checks"] = [
+            {"kind": "radius", "handle": arc.dxf.handle, "expected": 3500, "tolerance": 0.1},
+            {"kind": "radius", "handle": circle.dxf.handle, "expected": 10, "tolerance": 0.1},
+            {"kind": "text", "handle": label.dxf.handle, "expected": "+0.000"},
+            {"kind": "text", "handle": note.dxf.handle, "expected": "入口\n一层"},
+        ]
+        self.cli("passed", "check", self.after, "--rules", self.rules_file())
+        arc.dxf.radius = 3400
+        label.dxf.text = "+0.100"
+        self.doc.saveas(self.after)
+        report = self.cli("failed", "check", self.after, "--rules", self.rules_file())
+        self.assertEqual([f["actual"] for f in report["findings"] if f["status"] == "failed"],
+                         [3400, "+0.100"])
+
     def diff(self, status, *allowed):
         p = self.root / "policy.json"
         p.write_text(json.dumps({"allow": [

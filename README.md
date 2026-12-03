@@ -7,7 +7,9 @@
 ## 核心特性
 
 - **CAD 工作流**提供无界面 DXF 和 AutoCAD for Mac 桌面操作。原生 DWG 编辑保留既有样式、块和外参，亦可创建 AutoCAD 三维实体或使用原生布局打印。
-- **可选 DXF 验收**按 JSON 规则核查图纸单位、实体数量、线长、多段线闭合和线性标注，也可比对同源 DXF 的改动范围。见 [DXF 验收指南](skills/cad-creator-mac/references/dxf-qa.md)。
+- **关键几何验收**可按批准坐标核对轴线或墙线两端，并核查圆弧半径、标高文字、线长与标注，支持比对同源 DXF 的改动范围。[DXF 验收指南](skills/cad-creator-mac/references/dxf-qa.md)
+- **交付版本校验**把复核过的布局、页码和检查项关联到 DWG、DXF 或 PDF 的 SHA-256，交付时列出有变化或缺失的文件。[版本校验指南](skills/cad-creator-mac/references/delivery-review.md)
+- **可选 PDF 叠图**使用 OmniCAD v1.3.0 对齐两版矢量 PDF，标出线条及文字差异。同版重打可逐页比较渲染外观。[PDF 叠图与重打比对](skills/cad-creator-mac/references/pdf-overlay.md)
 - **SketchUp MCP 与全套 Blender 管线** 通过本机 Ruby 扩展创建几何、墙体、门窗、群组、材质与场景并保存原生 SKP；支持通过 [blender_render.py](skills/cad-creator-mac/scripts/blender_render.py) 自动导入 SKP 导出模型至 macOS Blender（Apple Silicon Metal Cycles），同时全量内置 [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) 的 28 个 Blender 5.2+/5.3 子技能（建模、雕刻、UV、PBR 材质、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、资产 QA 与引擎导出）与 Live MCP 联动。
 - **GB/T 国标制图内置**：涵盖幅面比例（GB/T 14689 / 14690）、图线与线宽层级（GB/T 17450）、`ByLayer` / 0 层建块铁律、标注三不原则、中文字体统一（防 `???` 与 SHX 混排）、剖视图后壁可见轮廓线规则。
 - **安全批量执行与防踩坑**：提供 [batch-task.lsp](skills/cad-creator-mac/scripts/batch-task.lsp) 事务助手，执行前校验活动文档/空间/命令空闲状态，自动包裹撤销组并恢复临时系统变量（如 `OSMODE`、`CMDECHO`）；内置防串图、防 `_AUDIT`/`_PURGE` 交互挂起、打印完成后回读新 PDF等实战护栏。
@@ -90,6 +92,20 @@ python3 skills/cad-creator-mac/scripts/dxf_qa.py check delivery.dxf --rules rule
 python3 skills/cad-creator-mac/scripts/dxf_qa.py diff before.dxf after.dxf --policy allowed.json > diff-report.json
 ```
 
+例如，检查 6000 mm 轴线是否整体偏移时，在规则中填写直线两端的批准坐标和容差；同一份规则还可以按句柄核查弧墙半径和标高文字。
+
+## 核对正式交付的版本
+
+复核开始时记录文件及检查范围，复核后或交付前运行第二条命令。路径相对当前目录，以下示例从仓库根目录运行。
+
+```sh
+python3 skills/cad-creator-mac/scripts/delivery_version.py record review-R2.json \
+  --review "一层平面.dwg" "布局 A-01，轴线定位" --review "图册.pdf" "第 2 页，标注及纸面比例"
+python3 skills/cad-creator-mac/scripts/delivery_version.py verify review-R2.json
+```
+
+需要对齐改版前后的 PDF 时，按[可选叠图指南](skills/cad-creator-mac/references/pdf-overlay.md)提供控制点和对应页码。PDF 工具在单独的 Python 环境中运行。
+
 ## 使用示例
 
 在支持 Agent Skills 的客户端中调用 `$cad-creator-mac`，或直接说明制图和建模任务。
@@ -121,6 +137,8 @@ agent-creator-mac/
 │   ├── scripts/
 │   │   ├── batch-task.lsp                   # AutoLISP 安全事务与撤销组助手
 │   │   ├── dxf_qa.py                        # DXF 规则验收与改动范围比对
+│   │   ├── delivery_version.py              # 记录和校验正式交付的文件版本
+│   │   ├── requirements-pdf-overlay.txt     # 可选 OmniCAD 叠图工具
 │   │   ├── dxf_to_dwg.py                    # macOS AcCoreConsole 无界面 DXF→DWG 转换与校验
 │   │   └── blender_render.py                # macOS Blender 导入、相机/天空控制与 Metal Cycles 出图
 │   ├── blender-skills/                      # 内置 EL4CTEO/blender-skills 全套 28 个 Blender 5.2+/5.3 子技能（MIT）
@@ -133,6 +151,8 @@ agent-creator-mac/
 │       ├── gb-drafting-standards.md         # GB/T 国标制图规范与 L1–L4 验收
 │       ├── headless-dxf.md                  # cad-dxf MCP 与 ezdxf 无界面操作指南
 │       ├── dxf-qa.md                        # DXF 验收规则与改图范围格式
+│       ├── delivery-review.md               # 复核页码、布局和文件版本
+│       ├── pdf-overlay.md                   # 可选的矢量叠图和同版重打比对
 │       ├── sketchup-mcp.md                   # SketchUp Ruby 桥接、建模与 SKP 保存
 │       ├── blender-render.md                # SKP → Blender 导出、Live MCP 与渲染控制
 │       ├── desktop-runners.md               # Codex / Antigravity / Hermes 桌面操作适配

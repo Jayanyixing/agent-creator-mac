@@ -12,6 +12,9 @@
   "checks": [
     {"kind":"count","type":"LINE","layer":"AXIS","expected":4},
     {"kind":"length","handle":"2F","expected":6000,"tolerance":0.1},
+    {"kind":"endpoints","handle":"2F","expected":[[0,0],[6000,0]],"tolerance":0.1},
+    {"kind":"radius","handle":"41","expected":3200,"tolerance":0.1},
+    {"kind":"text","handle":"50","expected":"+0.000"},
     {"kind":"closed","handle":"31","expected":true},
     {"kind":"dimension","handle":"30","expected":3000,"tolerance":0.1}
   ]
@@ -24,6 +27,10 @@ python3 /path/to/scripts/dxf_qa.py check delivery.dxf --rules rules.json > check
 
 - `units` 是 DXF 的 INSUNITS（4 = 毫米）；长度和测量值使用模型单位。数值规则要求明确的正容差。若标注有正的比例系数（DIMLFAC），手填数字与换算后的尺寸比对，阈值在显示单位中使用同一个容差数字；需要分别设置两种容差时，请手动核验。
 - 规则查模型空间：`count` 按类型与图层，`length` 查 LINE，`closed` 查多段线的闭合标志，`dimension` 查普通十进制线性/对齐标注的测量值与手填数字。原生测量占位符不算手填；复杂标注格式报待验收。闭合标志不证明边界无自交。
+
+- `endpoints` 按 LINE 的起点、终点顺序核对 WCS 坐标，每个点的三维距离误差都须在容差内。可填 XY（按 Z=0）或 XYZ。按底图选择对应方向，轴线整体平移或两端对调都会被发现。
+- `radius` 核对模型空间 ARC 或 CIRCLE 的半径，期望半径和容差均为正数。
+- `text` 核对模型空间 TEXT 或 MTEXT 的纯文字，使用精确字符串匹配，MTEXT 分段按换行处理。核验打印字形、字段求值或块内属性时，回到实际布局或成图检查。
 
 ## 2. 同源改图比对
 
