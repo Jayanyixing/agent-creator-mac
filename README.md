@@ -1,12 +1,13 @@
-# cad-creator-mac
+# agent-creator-mac
 
-面向 macOS 的 **AI CAD 制图、SketchUp 建模与全套 Blender 5.x 3D/渲染 Agent Skill**。支持无界面 DXF、原生 AutoCAD 桌面制图、SketchUp Ruby API 建模，以及完整的 Blender 5.2+/5.3 Live MCP 操控与出图管线。CAD 工作流内置 GB/T 国标制图规范、批量事务助手与 L1–L4 分级验收，技能可安装在 Codex、Claude Code、Google Antigravity、Gemini CLI 和 Hermes 等客户端。
+`agent-creator-mac` 仓库提供 macOS 上的 `$cad-creator-mac` 技能，支持无界面 DXF、AutoCAD 原生 DWG 编辑与出图、SketchUp 建模，以及 Blender 5.2+/5.3 建模与渲染。CAD 工作流内置 GB/T 制图规范、批量事务助手与 L1–L4 分级验收。可安装在 Codex、Claude Code、Google Antigravity、Gemini CLI 和 Hermes 等客户端。
 
 ---
 
 ## 核心特性
 
 - **CAD 工作流**提供无界面 DXF 和 AutoCAD for Mac 桌面操作。原生 DWG 编辑保留既有样式、块和外参，亦可创建 AutoCAD 三维实体或使用原生布局打印。
+- **可选 DXF 验收**按 JSON 规则核查图纸单位、实体数量、线长、多段线闭合和线性标注，也可比对同源 DXF 的改动范围。见 [DXF 验收指南](skills/cad-creator-mac/references/dxf-qa.md)。
 - **SketchUp MCP 与全套 Blender 管线** 通过本机 Ruby 扩展创建几何、墙体、门窗、群组、材质与场景并保存原生 SKP；支持通过 [blender_render.py](skills/cad-creator-mac/scripts/blender_render.py) 自动导入 SKP 导出模型至 macOS Blender（Apple Silicon Metal Cycles），同时全量内置 [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) 的 28 个 Blender 5.2+/5.3 子技能（建模、雕刻、UV、PBR 材质、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、资产 QA 与引擎导出）与 Live MCP 联动。
 - **GB/T 国标制图内置**：涵盖幅面比例（GB/T 14689 / 14690）、图线与线宽层级（GB/T 17450）、`ByLayer` / 0 层建块铁律、标注三不原则、中文字体统一（防 `???` 与 SHX 混排）、剖视图后壁可见轮廓线规则。
 - **安全批量执行与防踩坑**：提供 [batch-task.lsp](skills/cad-creator-mac/scripts/batch-task.lsp) 事务助手，执行前校验活动文档/空间/命令空闲状态，自动包裹撤销组并恢复临时系统变量（如 `OSMODE`、`CMDECHO`）；内置防串图、防 `_AUDIT`/`_PURGE` 交互挂起、打印完成后回读新 PDF等实战护栏。
@@ -39,18 +40,25 @@
 | Gemini CLI | `~/.gemini/skills/cad-creator-mac` |
 | Hermes | `~/.hermes/skills/cad-creator-mac` |
 
-**命令行快速安装（以 Antigravity / Codex 为例）：**
+**在命令行安装到 Codex**
 
 ```bash
-git clone https://github.com/Jayanyixing/cad-creator-mac.git
-cp -R cad-creator-mac/skills/cad-creator-mac ~/.gemini/config/skills/
-# 或安装到 Codex：
-cp -R cad-creator-mac/skills/cad-creator-mac ~/.codex/skills/
+git clone https://github.com/Jayanyixing/agent-creator-mac.git
+cd agent-creator-mac
+mkdir -p ~/.codex/skills
+cp -R skills/cad-creator-mac ~/.codex/skills/
 ```
 
-**Codex 对话内一键安装：**
+安装到 Google Antigravity 时，从仓库根目录执行下面两条命令。
 
-> 安装这个 Skill https://github.com/Jayanyixing/cad-creator-mac/tree/main/skills/cad-creator-mac
+```bash
+mkdir -p ~/.gemini/config/skills
+cp -R skills/cad-creator-mac ~/.gemini/config/skills/
+```
+
+**在 Codex 对话中安装**
+
+> 安装这个 Skill <https://github.com/Jayanyixing/agent-creator-mac/tree/main/skills/cad-creator-mac>
 
 ---
 
@@ -72,6 +80,15 @@ python3 skills/cad-creator-mac/scripts/dxf_to_dwg.py "输入 图纸.dxf" "输出
 ```
 
 默认保存为 DWG 2018 格式，可用 `--version` 指定其他支持的版本。省略输出路径时，脚本在输入文件旁生成同名 DWG。转换和回读通过后，脚本会替换指定路径上已有的 DWG。详见 [DXF 工作流](skills/cad-creator-mac/references/headless-dxf.md)。
+
+## DXF 验收与改图比对
+
+在仓库根目录，用装有 `ezdxf` 的 Python 执行以下示例。`check` 按规则验收单份 DXF，`diff` 按允许清单比对同源的改前与改后 DXF。两条命令均生成 JSON 报告。规则和允许清单的写法见 [DXF 验收指南](skills/cad-creator-mac/references/dxf-qa.md)。
+
+```bash
+python3 skills/cad-creator-mac/scripts/dxf_qa.py check delivery.dxf --rules rules.json > check-report.json
+python3 skills/cad-creator-mac/scripts/dxf_qa.py diff before.dxf after.dxf --policy allowed.json > diff-report.json
+```
 
 ## 使用示例
 
@@ -97,12 +114,13 @@ python3 skills/cad-creator-mac/scripts/dxf_to_dwg.py "输入 图纸.dxf" "输出
 ## 仓库结构
 
 ```text
-cad-creator-mac/
+agent-creator-mac/
 ├── skills/cad-creator-mac/
 │   ├── SKILL.md                             # 技能主入口与路由决策
 │   ├── agents/openai.yaml                   # 客户端元数据与默认提示
 │   ├── scripts/
 │   │   ├── batch-task.lsp                   # AutoLISP 安全事务与撤销组助手
+│   │   ├── dxf_qa.py                        # DXF 规则验收与改动范围比对
 │   │   ├── dxf_to_dwg.py                    # macOS AcCoreConsole 无界面 DXF→DWG 转换与校验
 │   │   └── blender_render.py                # macOS Blender 导入、相机/天空控制与 Metal Cycles 出图
 │   ├── blender-skills/                      # 内置 EL4CTEO/blender-skills 全套 28 个 Blender 5.2+/5.3 子技能（MIT）
@@ -114,13 +132,15 @@ cad-creator-mac/
 │   └── references/
 │       ├── gb-drafting-standards.md         # GB/T 国标制图规范与 L1–L4 验收
 │       ├── headless-dxf.md                  # cad-dxf MCP 与 ezdxf 无界面操作指南
+│       ├── dxf-qa.md                        # DXF 验收规则与改图范围格式
 │       ├── sketchup-mcp.md                   # SketchUp Ruby 桥接、建模与 SKP 保存
 │       ├── blender-render.md                # SKP → Blender 导出、Live MCP 与渲染控制
 │       ├── desktop-runners.md               # Codex / Antigravity / Hermes 桌面操作适配
 │       ├── batch-workflow.md                # 批量脚本、故障恢复与熔断纪律
 │       └── autocad-operations.md            # AutoLISP 实体读写、中文字体、线型与出图
 └── tests/
-    └── smoke-test.md                        # 可复现冒烟测试与验证记录
+    ├── smoke-test.md                        # 可复现冒烟测试与验证记录
+    └── test_dxf_qa.py                       # DXF 验收与改图比对的回归测试
 ```
 
 ---
