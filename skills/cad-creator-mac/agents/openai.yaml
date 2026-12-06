@@ -1,4 +1,4 @@
 interface:
   display_name: "cad-creator-mac"
-  short_description: "macOS CAD 制图、SketchUp 建模与全套 Blender 5.x 3D/渲染管线"
+  short_description: "macOS CAD 制图、SketchUp 建模、Blender 渲染与 Photoshop 展板"
   default_prompt: "用 $cad-creator-mac 无界面生成一张带四个孔的 DXF 并回读核对。"

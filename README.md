@@ -1,6 +1,6 @@
 # agent-creator-mac
 
-`agent-creator-mac` 仓库提供 macOS 上的 `$cad-creator-mac` 技能，支持无界面 DXF、AutoCAD 原生 DWG 编辑与出图、SketchUp 建模，以及 Blender 5.2+/5.3 建模与渲染。CAD 工作流内置 GB/T 制图规范、批量事务助手与 L1–L4 分级验收。可安装在 Codex、Claude Code、Google Antigravity、Gemini CLI 和 Hermes 等客户端。
+`agent-creator-mac` 仓库提供 macOS 上的 `$cad-creator-mac` 技能，支持无界面 DXF、AutoCAD 原生 DWG 编辑与出图、SketchUp 建模、Blender 5.2+/5.3 建模与渲染，以及 Photoshop 展板。CAD 工作流内置 GB/T 制图规范、批量事务助手与 L1–L4 分级验收。可安装在 Codex、Claude Code、Google Antigravity、Gemini CLI 和 Hermes 等客户端。
 
 ---
 
@@ -11,6 +11,7 @@
 - **交付版本校验**把复核过的布局、页码和检查项关联到 DWG、DXF 或 PDF 的 SHA-256，交付时列出有变化或缺失的文件。[版本校验指南](skills/cad-creator-mac/references/delivery-review.md)
 - **可选 PDF 叠图**使用 OmniCAD v1.3.0 对齐两版矢量 PDF，标出线条及文字差异。同版重打可逐页比较渲染外观。[PDF 叠图与重打比对](skills/cad-creator-mac/references/pdf-overlay.md)
 - **SketchUp MCP 与全套 Blender 管线** 通过本机 Ruby 扩展创建几何、墙体、门窗、群组、材质与场景并保存原生 SKP；支持通过 [blender_render.py](skills/cad-creator-mac/scripts/blender_render.py) 自动导入 SKP 导出模型至 macOS Blender（Apple Silicon Metal Cycles），同时全量内置 [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) 的 28 个 Blender 5.2+/5.3 子技能（建模、雕刻、UV、PBR 材质、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、资产 QA 与引擎导出）与 Live MCP 联动。
+- **Photoshop 展板**通过本机 Photoshop MCP 排版 CAD 图、渲染图和说明文字，保存可编辑的分层 PSD，并按需导出 PDF 或预览图。[展板工作流与各客户端配置](skills/cad-creator-mac/references/photoshop-mcp.md)
 - **GB/T 国标制图内置**：涵盖幅面比例（GB/T 14689 / 14690）、图线与线宽层级（GB/T 17450）、`ByLayer` / 0 层建块铁律、标注三不原则、中文字体统一（防 `???` 与 SHX 混排）、剖视图后壁可见轮廓线规则。
 - **安全批量执行与防踩坑**：提供 [batch-task.lsp](skills/cad-creator-mac/scripts/batch-task.lsp) 事务助手，执行前校验活动文档/空间/命令空闲状态，自动包裹撤销组并恢复临时系统变量（如 `OSMODE`、`CMDECHO`）；内置防串图、防 `_AUDIT`/`_PURGE` 交互挂起、打印完成后回读新 PDF等实战护栏。
 - **L1–L4 分级验收与熔断**：从脚本回执（L1）、实体数量（L2）、重开结构审计（L3）到同版 PDF 视觉交叉审查（L4）闭环把关；同类错误连续 3 次或上下文异常自动熔断排查。
@@ -70,6 +71,7 @@ cp -R skills/cad-creator-mac ~/.gemini/config/skills/
 - **AutoCAD 桌面路线**：macOS + Autodesk AutoCAD 桌面版（已在简体中文版 AutoCAD 2027 验证）+ 客户端可用的 macOS 桌面操作工具（如 Codex Computer Use、Antigravity `computer-use` MCP 或 Hermes `computer-use`）。
 - **SketchUp 路线**需要 SketchUp 桌面版、SU MCP Bridge Ruby 扩展及客户端配置的 `sketchup` MCP。安装、连接和建模说明见 [sketchup-mcp.md](skills/cad-creator-mac/references/sketchup-mcp.md)，已在 macOS SketchUp 2026 上验证。
 - **Blender 渲染与 3D 管线**需要本机安装 Blender for Mac（已在 macOS + Blender 5.3.0 Apple M5 Metal 验证）；若需 AI 实时操控桌面 Blender 窗口，另配 `mcp-for-blender`（`uvx mcp-for-blender --port 9877`，与 SketchUp `9876` 隔离）并启用 Blender 插件。SKP 导入出图见 [blender-render.md](skills/cad-creator-mac/references/blender-render.md)，内置 28 个 Blender 子技能入口见 [blender-core](skills/cad-creator-mac/blender-skills/blender-core/SKILL.md)。
+- **Photoshop 展板路线**需要 macOS 本机 Adobe Photoshop 与 Node.js。参见 [Photoshop MCP 安装及 macOS 自动化授权](skills/cad-creator-mac/references/photoshop-mcp.md#首次配置)。
 
 ---
 
@@ -134,6 +136,7 @@ agent-creator-mac/
 ├── skills/cad-creator-mac/
 │   ├── SKILL.md                             # 技能主入口与路由决策
 │   ├── agents/openai.yaml                   # 客户端元数据与默认提示
+│   ├── mcp/photoshop/                       # Photoshop MCP 的 npm 清单和锁文件
 │   ├── scripts/
 │   │   ├── batch-task.lsp                   # AutoLISP 安全事务与撤销组助手
 │   │   ├── dxf_qa.py                        # DXF 规则验收与改动范围比对
@@ -155,6 +158,7 @@ agent-creator-mac/
 │       ├── pdf-overlay.md                   # 可选的矢量叠图和同版重打比对
 │       ├── sketchup-mcp.md                   # SketchUp Ruby 桥接、建模与 SKP 保存
 │       ├── blender-render.md                # SKP → Blender 导出、Live MCP 与渲染控制
+│       ├── photoshop-mcp.md                 # Photoshop MCP 配置、展板排版与验收
 │       ├── desktop-runners.md               # Codex / Antigravity / Hermes 桌面操作适配
 │       ├── batch-workflow.md                # 批量脚本、故障恢复与熔断纪律
 │       └── autocad-operations.md            # AutoLISP 实体读写、中文字体、线型与出图
