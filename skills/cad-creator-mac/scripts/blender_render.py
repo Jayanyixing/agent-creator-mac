@@ -120,7 +120,7 @@ def _run_in_blender(args: argparse.Namespace, raw_argv: list[str], *, live=False
         if not kind:
             raise ValueError(f"Unsupported format {ext!r}; use .blend or {sorted(IMPORT_HANDLERS)}")
         if not live or replace_scene:
-            bpy.ops.wm.read_factory_settings(use_empty=True)
+            _start_empty_file(bpy)
         existing_materials = set(bpy.data.materials)
         if kind == "obj":
             status = bpy.ops.wm.obj_import(filepath=str(src))
@@ -189,6 +189,13 @@ def _run_in_blender(args: argparse.Namespace, raw_argv: list[str], *, live=False
         _require_finished(bpy.ops.render.render(write_still=True), f"render {png_out}")
 
     return _scene_summary(bpy, sc, src, args, bounds, device_used)
+
+
+def _start_empty_file(bpy):
+    # File > New with the factory startup data, but keep the loaded preferences.
+    # read_factory_settings would also reset preferences and reload every add-on,
+    # which in a Live session disables the MCP add-on that is running this code.
+    _require_finished(bpy.ops.wm.read_homefile(use_empty=True, use_factory_startup=True), "start an empty file")
 
 
 def _require_finished(status, operation):

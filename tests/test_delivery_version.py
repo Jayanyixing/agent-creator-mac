@@ -6,8 +6,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 CLI = Path(__file__).resolve().parents[1] / "skills/cad-creator-mac/scripts/delivery_version.py"
+sys.path.insert(0, str(CLI.parent))
+import delivery_version
 
 
 class DeliveryVersionTest(unittest.TestCase):
@@ -63,3 +66,20 @@ class DeliveryVersionTest(unittest.TestCase):
                       {"schema_version": 1, "files": {"x.pdf": {"sha256": "bad", "scope": "图纸"}}}]:
             self.receipt.write_text(json.dumps(value))
             self.assertEqual(self.cli(2, "verify", self.receipt)["status"], "pending")
+
+    def test_volume_without_hard_links(self):
+        # exFAT and many NAS shares refuse os.link; recording must still work and never overwrite.
+        reviews = [(str(self.pdf), "第 2 页")]
+        with patch.object(delivery_version.os, "link", side_effect=PermissionError("no hard links")):
+            result, code = delivery_version.record(self.receipt, reviews)
+            self.assertEqual((code, result["status"]), (0, "recorded"))
+            original = self.receipt.read_bytes()
+            with self.assertRaises(FileExistsError):
+                delivery_version.record(self.receipt, [(str(self.dwg), "布局 B")])
+        self.assertEqual(self.receipt.read_bytes(), original)
+        self.assertEqual(list(self.folder.glob("tmp*")), [])
+        self.assertEqual(self.cli(0, "verify", self.receipt)["status"], "matched")
+
+
+if __name__ == "__main__":
+    unittest.main()

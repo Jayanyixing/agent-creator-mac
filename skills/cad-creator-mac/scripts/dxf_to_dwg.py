@@ -3,10 +3,12 @@
 
 import argparse
 import glob
+import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -14,12 +16,17 @@ DWG_VERSIONS = {"R14", "2000", "2004", "2007", "2010", "2013", "2018"}
 
 
 def find_accoreconsole() -> str:
-    """Return newest AutoCAD for Mac AcCoreConsole binary path."""
+    """Return ACCORECONSOLE_BIN, or the newest AutoCAD for Mac AcCoreConsole binary."""
+    env_bin = os.environ.get("ACCORECONSOLE_BIN")
+    if env_bin:
+        if not os.access(env_bin, os.X_OK) or not Path(env_bin).is_file():
+            raise FileNotFoundError(f"ACCORECONSOLE_BIN is not an executable file: {env_bin}")
+        return env_bin
     pattern = "/Applications/Autodesk/AutoCAD */AutoCAD *.app/Contents/Helpers/AcCoreConsole.app/Contents/MacOS/AcCoreConsole"
     matches = sorted(glob.glob(pattern), reverse=True)
     if not matches:
         raise FileNotFoundError(
-            "AcCoreConsole not found under /Applications/Autodesk/AutoCAD */"
+            "AcCoreConsole not found under /Applications/Autodesk/AutoCAD */; set ACCORECONSOLE_BIN"
         )
     return matches[0]
 
@@ -113,8 +120,13 @@ def dxf_to_dwg(src_dxf: Path, dst_dwg: Path, version: str = "2018", verify: bool
             source = readback(conv_out)
             v_scr.write_text(READBACK + "_.QUIT\n", encoding="utf-8")
             result = readback(run_console(console, tmp_out, v_scr, tmp_dir, readonly=True, timeout=timeout))
-            if source["insunits"] != result["insunits"] or set(source["layouts"]) != set(result["layouts"]):
-                raise RuntimeError(f"Units or layouts changed: DXF={source!r}, DWG={result!r}")
+            # A plain SAVEAS keeps the database: units, layouts and entity counts must all survive.
+            changed = [key for key in ("insunits", "total_entities", "model_entities") if source[key] != result[key]]
+            if set(source["layouts"]) != set(result["layouts"]):
+                changed.append("layouts")
+            if changed:
+                raise RuntimeError(f"DWG readback differs in {changed}: DXF={source!r}, DWG={result!r}")
+            summary["source"] = source
             summary.update(result)
 
         dst_dwg.parent.mkdir(parents=True, exist_ok=True)
@@ -128,7 +140,7 @@ def dxf_to_dwg(src_dxf: Path, dst_dwg: Path, version: str = "2018", verify: bool
     return summary
 
 
-def main() -> None:
+def main() -> int:
     ap = argparse.ArgumentParser(description="Headless DXF to DWG via macOS AutoCAD AcCoreConsole.")
     ap.add_argument("input_dxf", type=Path)
     ap.add_argument("output_dwg", type=Path, nargs="?")
@@ -138,17 +150,18 @@ def main() -> None:
     args = ap.parse_args()
 
     out = args.output_dwg if args.output_dwg else args.input_dxf.with_suffix(".dwg")
-    info = dxf_to_dwg(args.input_dxf, out, version=args.version, verify=not args.no_verify, timeout=args.timeout)
-    print(
-        f"OK: {info['output']} ({info['bytes']} B, {info['version_magic']})"
-        + (
-            f" | INSUNITS={info['insunits']} total={info['total_entities']} "
-            f"model={info['model_entities']} layouts={info['layouts']}"
-            if not args.no_verify
-            else ""
-        )
-    )
+    # Exit codes match dxf_qa.py and delivery_version.py: 0 done, 1 conversion or readback failed,
+    # 2 input or environment problem. A failure never replaces an existing DWG.
+    try:
+        info = dxf_to_dwg(args.input_dxf, out, version=args.version, verify=not args.no_verify, timeout=args.timeout)
+        result, code = dict(info, status="ok", verified=not args.no_verify), 0
+    except (ValueError, FileNotFoundError, IsADirectoryError) as exc:
+        result, code = {"status": "error", "reason": f"{type(exc).__name__}: {exc}"}, 2
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
+        result, code = {"status": "failed", "reason": f"{type(exc).__name__}: {exc}"}, 1
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return code
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

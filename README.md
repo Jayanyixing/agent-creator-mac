@@ -12,7 +12,7 @@
 - **可选 PDF 叠图**使用 OmniCAD v1.3.0 对齐两版矢量 PDF，标出线条及文字差异。同版重打可逐页比较渲染外观。[PDF 叠图与重打比对](skills/cad-creator-mac/references/pdf-overlay.md)
 - **SketchUp MCP 与全套 Blender 管线** 通过本机 Ruby 扩展创建几何、墙体、门窗、群组、材质与场景并保存原生 SKP；支持通过 [blender_render.py](skills/cad-creator-mac/scripts/blender_render.py) 自动导入 SKP 导出模型至 macOS Blender（Apple Silicon Metal Cycles），同时全量内置 [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) 的 28 个 Blender 5.2+/5.3 子技能（建模、雕刻、UV、PBR 材质、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、资产 QA 与引擎导出）与 Live MCP 联动。
 - **Photoshop 展板**通过本机 Photoshop MCP 排版 CAD 图、渲染图和必要标注，保存可编辑的分层 PSD，并按需导出 PDF 或预览图。[展板工作流与各客户端配置](skills/cad-creator-mac/references/photoshop-mcp.md)
-- **GB/T 国标制图内置**：涵盖幅面比例（GB/T 14689 / 14690）、图线与线宽层级（GB/T 17450）、`ByLayer` / 0 层建块铁律、标注三不原则、中文字体统一（防 `???` 与 SHX 混排）、剖视图后壁可见轮廓线规则。
+- **GB/T 国标制图内置**：涵盖幅面、图框边距与比例（GB/T 14689 / 14690）、机械图线宽（GB/T 17450 / 4457.4）与字高（GB/T 14691 / 14665），以及建筑图线宽组、轴号、标高和索引符号（GB/T 50001 / 50104）、`ByLayer` / 0 层建块铁律、标注三不原则、中文字体统一（防 `???` 与 SHX 混排）、剖视图后壁可见轮廓线规则。
 - **安全批量执行与防踩坑**：提供 [batch-task.lsp](skills/cad-creator-mac/scripts/batch-task.lsp) 事务助手，执行前校验活动文档/空间/命令空闲状态，自动包裹撤销组并恢复临时系统变量（如 `OSMODE`、`CMDECHO`）；内置防串图、防 `_AUDIT`/`_PURGE` 交互挂起、打印完成后回读新 PDF等实战护栏。
 - **L1–L4 分级验收与熔断**：从脚本回执（L1）、实体数量（L2）、重开结构审计（L3）到同版 PDF 视觉交叉审查（L4）闭环把关；同类错误连续 3 次或上下文异常自动熔断排查。
 
@@ -60,6 +60,18 @@ mkdir -p ~/.gemini/config/skills
 cp -R skills/cad-creator-mac ~/.gemini/config/skills/
 ```
 
+**更新已安装的客户端**
+
+拉取新版本后，在仓库根目录运行 `./install.sh`，把技能同步到本机所有已安装的客户端。脚本先把旧版本备份到 `~/.local/state/cad-creator-mac/backups/`，并保留已安装的 Photoshop MCP 依赖。
+
+```bash
+./install.sh --dry-run          # 预览每个客户端的差异
+./install.sh                    # 同步全部已安装的客户端
+./install.sh --client claude    # 新装或只更新 Claude Code
+```
+
+各客户端的技能目录与 MCP 注册命令见[客户端配置](skills/cad-creator-mac/references/client-setup.md)。
+
 **在 Codex 对话中安装**
 
 > 安装这个 Skill <https://github.com/Jayanyixing/agent-creator-mac/tree/main/skills/cad-creator-mac>
@@ -77,7 +89,7 @@ cp -R skills/cad-creator-mac ~/.gemini/config/skills/
 ## 环境要求
 
 - **无界面 DXF 路线**：已配置 `cad-dxf` MCP（基于 [id0o0bi/autocad-mcp](https://github.com/id0o0bi/autocad-mcp)）或本机可用的 Python `ezdxf` 环境。配置步骤见 [headless-dxf.md](skills/cad-creator-mac/references/headless-dxf.md)。
-- **AutoCAD 桌面路线**：macOS + Autodesk AutoCAD 桌面版（已在简体中文版 AutoCAD 2027 验证）+ 客户端可用的 macOS 桌面操作工具（如 Codex Computer Use、Antigravity `computer-use` MCP 或 Hermes `computer-use`）。
+- **AutoCAD 桌面路线**：macOS + Autodesk AutoCAD 桌面版（已在简体中文版 AutoCAD 2027 验证）+ 客户端可用的 macOS 桌面操作工具（如 Codex Computer Use、Antigravity `computer-use` MCP、Hermes `computer-use` 或 Claude 桌面版的 computer use）。
 - **SketchUp 路线**需要 SketchUp 桌面版、SU MCP Bridge Ruby 扩展及客户端配置的 `sketchup` MCP。安装、连接和建模说明见 [sketchup-mcp.md](skills/cad-creator-mac/references/sketchup-mcp.md)，已在 macOS SketchUp 2026 上验证。
 - **Blender 渲染与 3D 管线**需要本机安装 Blender for Mac（已在 macOS + Blender 5.3.0 Apple M5 Metal 验证）；若需 AI 实时操控桌面 Blender 窗口，另配 `mcp-for-blender`（`uvx mcp-for-blender --port 9877`，与 SketchUp `9876` 隔离）并启用 Blender 插件。SKP 导入出图见 [blender-render.md](skills/cad-creator-mac/references/blender-render.md)，内置 28 个 Blender 子技能入口见 [blender-core](skills/cad-creator-mac/blender-skills/blender-core/SKILL.md)。
 - **Photoshop 展板路线**需要 macOS 本机 Adobe Photoshop 与 Node.js。参见 [Photoshop MCP 安装及 macOS 自动化授权](skills/cad-creator-mac/references/photoshop-mcp.md#首次配置)。
@@ -92,7 +104,7 @@ cp -R skills/cad-creator-mac ~/.gemini/config/skills/
 python3 skills/cad-creator-mac/scripts/dxf_to_dwg.py "输入 图纸.dxf" "输出 图纸.dwg"
 ```
 
-默认保存为 DWG 2018 格式，可用 `--version` 指定其他支持的版本。省略输出路径时，脚本在输入文件旁生成同名 DWG。转换和回读通过后，脚本会替换指定路径上已有的 DWG。详见 [DXF 工作流](skills/cad-creator-mac/references/headless-dxf.md)。
+默认保存为 DWG 2018 格式，可用 `--version` 指定其他支持的版本。省略输出路径时，脚本在输入文件旁生成同名 DWG。脚本以只读方式重开 DWG，比对单位、布局、总实体数和模型空间实体数；全部一致才替换指定路径上已有的 DWG。结果以 JSON 输出，退出码 0 表示完成，1 表示转换或回读不符，2 表示输入或环境问题。AutoCAD 不在 `/Applications/Autodesk` 下时，用环境变量 `ACCORECONSOLE_BIN` 指定 `AcCoreConsole` 路径。详见 [DXF 工作流](skills/cad-creator-mac/references/headless-dxf.md)。
 
 ## DXF 验收与改图比对
 
@@ -143,7 +155,7 @@ python3 skills/cad-creator-mac/scripts/delivery_version.py verify review-R2.json
 ```text
 agent-creator-mac/
 ├── skills/cad-creator-mac/
-│   ├── SKILL.md                             # 技能主入口与路由决策
+│   ├── SKILL.md                             # 技能主入口：路由、开工检查、验收与汇报
 │   ├── agents/openai.yaml                   # 客户端元数据与默认提示
 │   ├── mcp/photoshop/                       # Photoshop MCP 的 npm 清单和锁文件
 │   ├── scripts/
@@ -160,7 +172,9 @@ agent-creator-mac/
 │   │   ├── blender-asset-qa/                # 几何/法线/UV/贴图自动化检查与预览表
 │   │   └── ...                              # 其余 24 个专项子技能（建模/材质/节点/绑定/动画/仿真/导出等）
 │   └── references/
-│       ├── gb-drafting-standards.md         # GB/T 国标制图规范与 L1–L4 验收
+│       ├── client-setup.md                  # 各客户端技能目录与 MCP 注册命令
+│       ├── pipeline-handoff.md              # 跨软件衔接与单位对照
+│       ├── gb-drafting-standards.md         # GB/T 机械与建筑制图规范、L1–L4 验收
 │       ├── headless-dxf.md                  # cad-dxf MCP 与 ezdxf 无界面操作指南
 │       ├── dxf-qa.md                        # DXF 验收规则与改图范围格式
 │       ├── delivery-review.md               # 复核页码、布局和文件版本
@@ -171,9 +185,14 @@ agent-creator-mac/
 │       ├── desktop-runners.md               # Codex / Antigravity / Hermes 桌面操作适配
 │       ├── batch-workflow.md                # 批量脚本、故障恢复与熔断纪律
 │       └── autocad-operations.md            # AutoLISP 实体读写、中文字体、线型与出图
+├── install.sh                               # 同步技能到本机各客户端（备份旧版、保留 Photoshop 依赖）
 └── tests/
     ├── smoke-test.md                        # 可复现冒烟测试与验证记录
-    └── test_dxf_qa.py                       # DXF 验收与改图比对的回归测试
+    ├── test_dxf_qa.py                       # DXF 验收与改图比对
+    ├── test_dxf_delivery.py                 # DXF→DWG 回读比对、失败时保留旧 DWG、命令行 JSON
+    ├── test_delivery_version.py             # 交付版本记录与校验，含不支持硬链接的磁盘
+    ├── test_pdf_overlay.py                  # 可选 PDF 叠图（需安装叠图依赖）
+    └── blender_delivery.py                  # 在 Blender 内运行：追加、替换与只读查询
 ```
 
 ---

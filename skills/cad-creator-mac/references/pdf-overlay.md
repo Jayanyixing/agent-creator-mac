@@ -14,16 +14,16 @@
 }
 ```
 
-以下示例使用 uv，按需在隔离环境中运行。将 `skill_dir` 设为当前客户端的技能目录。输出目录须使用新名称；两份文件的页码均从 1 开始。
+以下示例使用 uv，按需在隔离环境中运行。将 `skill_dir` 设为当前客户端的技能目录（见[客户端配置](client-setup.md#技能目录)）。输出目录须使用新名称；两份文件的页码均从 1 开始。
 
 ```sh
-skill_dir="$HOME/.codex/skills/cad-creator-mac"
+skill_dir="$HOME/.claude/skills/cad-creator-mac"  # 按所用客户端替换
 uv run --no-project --isolated --python 3.12 --with-requirements "$skill_dir/scripts/requirements-pdf-overlay.txt" \
   python -m omnicad pdf-compare "改前.pdf" "改后.pdf" controls.json "叠图-第2页" \
   --reference-page 2 --generated-page 2
 ```
 
-Antigravity 的全局技能目录为 `~/.gemini/config/skills/cad-creator-mac`。已有独立 Python 3.10+ 环境时，也可用该环境的 `python -m pip install -r "$skill_dir/scripts/requirements-pdf-overlay.txt"` 安装，再直接执行同一条 `python -m omnicad pdf-compare` 命令。
+已有独立 Python 3.10+ 环境时，也可用该环境的 `python -m pip install -r "$skill_dir/scripts/requirements-pdf-overlay.txt"` 安装，再直接执行同一条 `python -m omnicad pdf-compare` 命令。
 
 查看 `differences.json` 中的输入哈希、页面尺寸、配准缩放和差异，再用 `overlay.png` 定位增删的线条和文字。需要局部图时追加 `--crop LEFT BOTTOM RIGHT TOP`。配准允许缩放，核对定比例图时仍要在原始 PDF 上量取已知尺寸。扫描页或缺少可比路径时，报告会提示改做逐页视觉复核；安装 Poppler 后可输出对应的页面预览。复杂裁剪、透明内容及字体外观也应查看原页。
 

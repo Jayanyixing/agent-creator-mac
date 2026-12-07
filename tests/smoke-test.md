@@ -13,7 +13,7 @@
 
 ## 交付验收回归用例
 
-在仓库根目录运行 `python3 -B -m unittest discover -s tests` 验证路径冲突、回读失败以及写入中断时保留旧 DWG。运行 `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 --python tests/blender_delivery.py`，在独立会话验证追加、显式替换和只读查询。
+在仓库根目录运行 `python3 -B -m unittest discover -s tests` 验证路径冲突、回读失败以及写入中断时保留旧 DWG。运行 `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 --python tests/blender_delivery.py`，在独立会话验证追加、显式替换（替换后已启用的插件仍保持启用）和只读查询。没有 Blender 时，可在装有 pip 包 `bpy` 的 Python 中运行 `python -I tests/blender_delivery.py`，此时跳过需要另起 Blender 进程的检查。
 
 - 将上述 50 mm 孔距放入 1:2 视口，DWG 和实际 PDF 的标注均应读作 50 mm，PDF 纸面孔中心距应为 25 mm。将视图以 80% 拼版时，标注仍为 50 mm，实测纸距变成 20 mm，应判定出图比例异常。在独立副本将该标注线性因子改为 100，几何孔距仍为 50 mm；验收应指出倍率错误。恢复样式后重新打印并复读。
 - 将布局纸空间视图故意缩远后保存副本。重开应在第一次缩放前发现首屏异常；修复并再次重开，确认图框清楚、视口仍为 1:2。
@@ -27,10 +27,10 @@
 ## 已记录的验证范围
 
 - Codex 与简体中文版 AutoCAD 2027 已在此前验证读图、创建圆、另存 DWG 和重开回读。
-- 本次更新提供批量脚本和上述验证用例。实际批量执行、故障恢复与 PDF 出图有待在 AutoCAD 中重跑。Gemini / Antigravity 与 Hermes 的 AutoCAD 实机流程也有待分别复验。
+- 本次更新提供批量脚本和上述验证用例。实际批量执行、故障恢复与 PDF 出图有待在 AutoCAD 中重跑。Gemini / Antigravity、Hermes 与 Claude Code 的 AutoCAD 实机流程也有待分别复验。
 
 - `cad-dxf` 已用 Codex 注册的 stdio 命令实测样例创建、另存修改、回读和 ezdxf 结构审计。
-- `dxf_to_dwg.py` 已在 macOS + AutoCAD 2027（`AcCoreConsole`）实测带中文/空格/括号路径实图转存、重复覆盖写、空 DXF 边界、`/readonly` 布局/实体回读校验及零 `.log` 泄漏；亦在 Antigravity 实测通过 `System Events` + 台前调度 `batch` 驱动 AutoCAD 桌面命令行。
+- `dxf_to_dwg.py` 新增总实体数与模型空间实体数比对、JSON 输出和 `ACCORECONSOLE_BIN`，已用模拟的 `AcCoreConsole` 做单元测试，尚待在 AutoCAD 2027 用含布局、块和中文路径的实图重跑，确认真实转换不会误报计数不符。此前版本已在 macOS + AutoCAD 2027（`AcCoreConsole`）实测带中文/空格/括号路径实图转存、重复覆盖写、空 DXF 边界、`/readonly` 布局/实体回读校验及零 `.log` 泄漏；亦在 Antigravity 实测通过 `System Events` + 台前调度 `batch` 驱动 AutoCAD 桌面命令行。
 
 ## SKP → Blender 渲染用例
 
@@ -41,3 +41,8 @@
   - 验证默认视角、`--camera birdseye` 与 `--eye/--target` 自定义中庭视角 Cycles 渲染（1600px / 48–64 采样，约 10–18s 出图）及 `--info` 只读回读。
 - **Live MCP 双端并发**：已在 SketchUp 2026（`127.0.0.1:9876`）持续运行的同时，实测打开 Blender 5.3.0 桌面端自动监听 `127.0.0.1:9877`（`blender_mcp.py`），并通过 `uvx mcp-for-blender --port 9877` 完成 `get_scene_info` 与 `execute_blender_code` 实机调用。
 - **内置全套 `blender-skills` 脚本校验**：实测通过 `skills/cad-creator-mac/blender-skills/blender-core/scripts/run_in_blender.py` 调用 `env_report.py` 与 `blender-asset-qa/scripts/qa_check.py` 均正常返回结构化 JSON 结果。
+- `blender_render.py` 的 Live 替换已改为不重置偏好设置的新建空文件：已用 pip 包 `bpy` 5.3.0 在后台验证，替换后已启用的插件保持启用，改回旧写法时该检查失败。尚待在挂着 `blender` MCP 的桌面 Blender 中实测：传 `replace_scene=True` 后 MCP 连接不中断。
+
+## 安装同步用例
+
+- 在 Mac 上运行 `./install.sh --dry-run`，确认只列出已安装客户端的内容差异且不写入；再运行 `./install.sh`，确认 `mcp/photoshop/node_modules` 保留、旧文件已备份、符号链接安装被跳过，重开客户端后能加载新版技能。脚本已在 Linux 的 bash 与 rsync 3.2 上用临时目录验证，尚待在 macOS 自带的 bash 3.2 和 rsync 上实测。

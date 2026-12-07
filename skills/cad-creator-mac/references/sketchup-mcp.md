@@ -4,7 +4,7 @@
 
 ## 配置与连接
 
-1. 先运行 `codex mcp get sketchup` 检查现有注册。需要新装时，从 [上游 Releases](https://github.com/2ez4gcx/sketchup-mcp/releases) 下载并解包 `.mcpb`，用 Node.js 18 或以上版本启动解包后的 `server/index.mjs`。注册时将下列路径替换为实际绝对路径。
+1. 先运行 `codex mcp get sketchup` 检查现有注册。需要新装时，从 [上游 Releases](https://github.com/2ez4gcx/sketchup-mcp/releases) 下载并解包 `.mcpb`，用 Node.js 18 或以上版本启动解包后的 `server/index.mjs`。注册时将下列路径替换为实际绝对路径；其他客户端的注册命令见[客户端配置](client-setup.md#mcp-注册)。
 
    ```bash
    codex mcp add sketchup -- /path/to/node /path/to/sketchup-mcp/server/index.mjs
@@ -15,7 +15,7 @@
 
 ## 建模与验收
 
-1. 修改前通过 `model_info` 核对模型路径和修改状态；用户指定选择集时加查 `selection_info`。新建任务使用独立空白模型。开工时记下约定的可编辑交付格式及已知的目标 SketchUp 版本；涉及 Blender 时，先确定哪些模型改动也要写入 SKP。工具的长度输入为 mm，即使模型界面显示的单位不同。
+1. 修改前通过 `model_info` 核对模型路径和修改状态；用户指定选择集时加查 `selection_info`。新建任务使用独立空白模型。开工时记下约定的可编辑交付格式及已知的目标 SketchUp 版本；涉及 Blender 时，先确定哪些模型改动也要写入 SKP。工具的长度输入为 mm，即使模型界面显示的单位不同；`run_ruby` 中的 Ruby API 内部单位是英寸，长度写 `3600.mm`，读回用 `.to_mm`。以 CAD 为底模时先按[跨软件衔接](pipeline-handoff.md#cad--sketchup-底模)导入并核对已知尺寸。
 2. 基本几何用 `create_box`、`create_shape` 或 `create_lines`。`create_room` 可根据室内边界生成墙板与地面，并按墙边位置、宽高和窗台标高切门窗洞与建门窗。用 `make_group` 组织对象，`set_material` 赋材质，`create_scenes` 建平面、立面或透视场景。引用对象时使用工具本次返回的 ID。专用工具无法表达的编辑可通过 `run_ruby` 调用原生 API，建模过程使用 MCP 或 Ruby API。
 3. 新文件或副本使用 `save_model` 并传入尚不存在的 `.skp` 绝对路径。用户要求原位保存时，先核对活动模型的完整路径。保存后核对返回路径和实际文件，按任务回读场景、对象、尺寸或洞口，必要时用 `screenshot` 检查结果。
    - 交付分层平面场景时，按楼层组织墙、柱、家具群组或组件并设置标签，楼梯等跨层构件按设计决定在哪些场景可见。保存场景的标签可见性，从最终路径重开 SKP，逐层切换，核对本层构件和上下层遮挡，特别检查家具与结构。

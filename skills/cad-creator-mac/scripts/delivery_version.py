@@ -35,12 +35,20 @@ def record(receipt, reviews):
             raise ValueError(f"Each distinct artifact needs a review scope: {filename}")
         files[name] = {"scope": scope, "sha256": file_version(path)}
     document = {"schema_version": 1, "files": files}
+    text = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
     # Publish a complete receipt without replacing a previous review, even on concurrent runs.
     with tempfile.NamedTemporaryFile(dir=receipt.parent, mode="w", encoding="utf-8") as temp:
-        json.dump(document, temp, ensure_ascii=False, indent=2)
-        temp.write("\n")
+        temp.write(text)
         temp.flush()
-        os.link(temp.name, receipt)
+        try:
+            os.link(temp.name, receipt)
+        except FileExistsError:
+            raise
+        except OSError:
+            # exFAT drives and many NAS shares have no hard links. Exclusive creation still never
+            # replaces an existing record; an interrupted write leaves invalid JSON that verify rejects.
+            with receipt.open("x", encoding="utf-8") as stream:
+                stream.write(text)
     return {"status": "recorded", "receipt": str(receipt), "files": files}, 0
 
 

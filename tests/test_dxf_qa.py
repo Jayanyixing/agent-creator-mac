@@ -106,13 +106,13 @@ class DxfQaTest(unittest.TestCase):
         msp = self.doc.modelspace()
         arc = msp.add_arc((10, 20), 3500, 15, 60)
         circle = msp.add_circle((5, 5), 10)
-        label = msp.add_text("+0.000")
+        label = msp.add_text("%%p0.000")  # AutoCAD control code, read back as ±
         note = msp.add_mtext(r"入口\P一层")
         self.doc.saveas(self.after)
         self.rules["checks"] = [
             {"kind": "radius", "handle": arc.dxf.handle, "expected": 3500, "tolerance": 0.1},
             {"kind": "radius", "handle": circle.dxf.handle, "expected": 10, "tolerance": 0.1},
-            {"kind": "text", "handle": label.dxf.handle, "expected": "+0.000"},
+            {"kind": "text", "handle": label.dxf.handle, "expected": "±0.000"},
             {"kind": "text", "handle": note.dxf.handle, "expected": "入口\n一层"},
         ]
         self.cli("passed", "check", self.after, "--rules", self.rules_file())
