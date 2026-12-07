@@ -11,7 +11,7 @@
 - **交付版本校验**把复核过的布局、页码和检查项关联到 DWG、DXF 或 PDF 的 SHA-256，交付时列出有变化或缺失的文件。[版本校验指南](skills/cad-creator-mac/references/delivery-review.md)
 - **可选 PDF 叠图**使用 OmniCAD v1.3.0 对齐两版矢量 PDF，标出线条及文字差异。同版重打可逐页比较渲染外观。[PDF 叠图与重打比对](skills/cad-creator-mac/references/pdf-overlay.md)
 - **SketchUp MCP 与全套 Blender 管线** 通过本机 Ruby 扩展创建几何、墙体、门窗、群组、材质与场景并保存原生 SKP；支持通过 [blender_render.py](skills/cad-creator-mac/scripts/blender_render.py) 自动导入 SKP 导出模型至 macOS Blender（Apple Silicon Metal Cycles），同时全量内置 [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) 的 28 个 Blender 5.2+/5.3 子技能（建模、雕刻、UV、PBR 材质、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、资产 QA 与引擎导出）与 Live MCP 联动。
-- **Photoshop 展板**通过本机 Photoshop MCP 排版 CAD 图、渲染图和说明文字，保存可编辑的分层 PSD，并按需导出 PDF 或预览图。[展板工作流与各客户端配置](skills/cad-creator-mac/references/photoshop-mcp.md)
+- **Photoshop 展板**通过本机 Photoshop MCP 排版 CAD 图、渲染图和必要标注，保存可编辑的分层 PSD，并按需导出 PDF 或预览图。[展板工作流与各客户端配置](skills/cad-creator-mac/references/photoshop-mcp.md)
 - **GB/T 国标制图内置**：涵盖幅面比例（GB/T 14689 / 14690）、图线与线宽层级（GB/T 17450）、`ByLayer` / 0 层建块铁律、标注三不原则、中文字体统一（防 `???` 与 SHX 混排）、剖视图后壁可见轮廓线规则。
 - **安全批量执行与防踩坑**：提供 [batch-task.lsp](skills/cad-creator-mac/scripts/batch-task.lsp) 事务助手，执行前校验活动文档/空间/命令空闲状态，自动包裹撤销组并恢复临时系统变量（如 `OSMODE`、`CMDECHO`）；内置防串图、防 `_AUDIT`/`_PURGE` 交互挂起、打印完成后回读新 PDF等实战护栏。
 - **L1–L4 分级验收与熔断**：从脚本回执（L1）、实体数量（L2）、重开结构审计（L3）到同版 PDF 视觉交叉审查（L4）闭环把关；同类错误连续 3 次或上下文异常自动熔断排查。
@@ -28,6 +28,7 @@
 | 规则 2D 工程图需交付真实 DWG | **无界面转换**（生成 DXF → `AcCoreConsole` 转 DWG） | 生成原生 DWG，并以只读模式回读单位、实体数量和布局 |
 | SketchUp 几何与房间建模、材质、场景、SKP 交付 | **SketchUp 路线**（`sketchup` MCP + SU MCP Bridge） | 直接调用 SketchUp Ruby API |
 | SKP 导出至 Blender 或执行全套 Blender 3D/渲染任务 | **Blender 路线**（[blender_render.py](skills/cad-creator-mac/scripts/blender_render.py) + `blender-skills/` + `blender` MCP） | Live MCP（`9877`）实时操控桌面或 Metal GPU 无界面出图 |
+| 建筑、室内与客户汇报展板 | **Photoshop 路线**（`photoshop` MCP） | 在本机 Photoshop 排版，保存分层 PSD，并按需导出 PDF 或预览图 |
 
 ---
 
@@ -62,6 +63,14 @@ cp -R skills/cad-creator-mac ~/.gemini/config/skills/
 **在 Codex 对话中安装**
 
 > 安装这个 Skill <https://github.com/Jayanyixing/agent-creator-mac/tree/main/skills/cad-creator-mac>
+
+### 启用 Photoshop MCP
+
+技能的 [`mcp/photoshop/`](skills/cad-creator-mac/mcp/photoshop) 包含 Photoshop MCP `1.7.38` 的依赖清单和锁文件。已有可用的 `photoshop` MCP 时可直接沿用。
+
+1. 首次配置时，进入已安装的技能目录下的 `mcp/photoshop/`，运行 `npm ci --omit=dev --omit=optional --ignore-scripts`。
+2. 在所用客户端注册名为 `photoshop` 的本地 MCP。[Codex、Antigravity、Claude Code、Gemini CLI 和 Hermes 配置说明](skills/cad-creator-mac/references/photoshop-mcp.md#首次配置)
+3. 打开 Photoshop，再调用 `photoshop_ping` 验证连接。若提示自动化权限问题，在 macOS「系统设置 → 隐私与安全性 → 自动化」核对启动 MCP 的应用是否获准控制 Photoshop。
 
 ---
 
