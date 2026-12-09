@@ -11,7 +11,7 @@
 - **交付版本校验**把复核过的布局、页码和检查项关联到 DWG、DXF 或 PDF 的 SHA-256，交付时列出有变化或缺失的文件。[版本校验指南](skills/cad-creator-mac/references/delivery-review.md)
 - **可选 PDF 叠图**使用 OmniCAD v1.3.0 对齐两版矢量 PDF，标出线条及文字差异。同版重打可逐页比较渲染外观。[PDF 叠图与重打比对](skills/cad-creator-mac/references/pdf-overlay.md)
 - **SketchUp MCP 与全套 Blender 管线** 通过本机 Ruby 扩展创建几何、墙体、门窗、群组、材质与场景并保存原生 SKP；支持通过 [blender_render.py](skills/cad-creator-mac/scripts/blender_render.py) 自动导入 SKP 导出模型至 macOS Blender（Apple Silicon Metal Cycles），同时全量内置 [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) 的 28 个 Blender 5.2+/5.3 子技能（建模、雕刻、UV、PBR 材质、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、资产 QA 与引擎导出）与 Live MCP 联动。另收录 [arjun988/blender-skills](https://github.com/arjun988/blender-skills) 中 12 篇建筑可视化、相机、灯光、材质、陈设、植物配景、环境与合成指南，作为 Blender 建筑出图参考库。[参考库索引](skills/cad-creator-mac/blender-library/index.md)
-- **Photoshop 展板**通过本机 Photoshop MCP 排版 CAD 图、渲染图和必要标注，保存可编辑的分层 PSD，并按需导出 PDF 或预览图。[展板工作流与各客户端配置](skills/cad-creator-mac/references/photoshop-mcp.md)
+- **Photoshop 展板**通过本机 Photoshop MCP 排版 CAD 图、渲染图和必要标注，硬性交付可编辑的分层 PSD（禁止拼合），完成后逐区去除 AI 痕迹、保留制作痕迹，并用 `psd_audit.py` 自检，再按需导出 PDF 或预览图。[展板工作流与各客户端配置](skills/cad-creator-mac/references/photoshop-mcp.md)
 - **GB/T 国标制图内置**：涵盖幅面、图框边距与比例（GB/T 14689 / 14690）、机械图线宽（GB/T 17450 / 4457.4）与字高（GB/T 14691 / 14665），以及建筑图线宽组、轴号、标高和索引符号（GB/T 50001 / 50104）、`ByLayer` / 0 层建块铁律、标注三不原则、中文字体统一（防 `???` 与 SHX 混排）、剖视图后壁可见轮廓线规则。
 - **安全批量执行与防踩坑**：提供 [batch-task.lsp](skills/cad-creator-mac/scripts/batch-task.lsp) 事务助手，执行前校验活动文档/空间/命令空闲状态，自动包裹撤销组并恢复临时系统变量（如 `OSMODE`、`CMDECHO`）；内置防串图、防 `_AUDIT`/`_PURGE` 交互挂起、打印完成后回读新 PDF等实战护栏。
 - **L1–L4 分级验收与熔断**：从脚本回执（L1）、实体数量（L2）、重开结构审计（L3）到同版 PDF 视觉交叉审查（L4）闭环把关；同类错误连续 3 次或上下文异常自动熔断排查。
@@ -163,6 +163,8 @@ agent-creator-mac/
 │   │   ├── dxf_qa.py                        # DXF 规则验收与改动范围比对
 │   │   ├── delivery_version.py              # 记录和校验正式交付的文件版本
 │   │   ├── requirements-pdf-overlay.txt     # 可选 OmniCAD 叠图工具
+│   │   ├── psd_audit.py                     # 展板 PSD 分层与 AI 痕迹自检
+│   │   ├── requirements-psd-audit.txt       # psd_audit.py 依赖（psd-tools）
 │   │   ├── dxf_to_dwg.py                    # macOS AcCoreConsole 无界面 DXF→DWG 转换与校验
 │   │   └── blender_render.py                # macOS Blender 导入、相机/天空控制与 Metal Cycles 出图
 │   ├── blender-skills/                      # 内置 EL4CTEO/blender-skills 全套 28 个 Blender 5.2+/5.3 子技能（MIT）
@@ -182,7 +184,7 @@ agent-creator-mac/
 │       ├── pdf-overlay.md                   # 可选的矢量叠图和同版重打比对
 │       ├── sketchup-mcp.md                   # SketchUp Ruby 桥接、建模与 SKP 保存
 │       ├── blender-render.md                # SKP → Blender 导出、Live MCP 与渲染控制
-│       ├── photoshop-mcp.md                 # Photoshop MCP 配置、展板排版与验收
+│       ├── photoshop-mcp.md                 # Photoshop MCP 配置、分层 PSD 硬性要求、去 AI 痕迹审核
 │       ├── desktop-runners.md               # Codex / Antigravity / Hermes 桌面操作适配
 │       ├── batch-workflow.md                # 批量脚本、故障恢复与熔断纪律
 │       └── autocad-operations.md            # AutoLISP 实体读写、中文字体、线型与出图
@@ -193,6 +195,7 @@ agent-creator-mac/
     ├── test_dxf_delivery.py                 # DXF→DWG 回读比对、失败时保留旧 DWG、命令行 JSON
     ├── test_delivery_version.py             # 交付版本记录与校验，含不支持硬链接的磁盘
     ├── test_pdf_overlay.py                  # 可选 PDF 叠图（需安装叠图依赖）
+    ├── test_psd_audit.py                    # 展板 PSD 分层自检（需安装 psd-tools）
     └── blender_delivery.py                  # 在 Blender 内运行：追加、替换与只读查询
 ```
 
