@@ -1,6 +1,6 @@
 ---
 name: cad-creator-mac
-description: 在 macOS 上完成 CAD 制图、SketchUp 建模、Blender 渲染与 Photoshop 展板。用户提到 AutoCAD、DWG、DXF、AutoLISP、国标制图、出图打印、SketchUp、SKP、Blender、效果图渲染、展板或 PSD，或需要核对图纸尺寸、改图范围与交付版本时使用。DXF 用 cad-dxf MCP 或 ezdxf 无界面处理并经 AcCoreConsole 转 DWG；已有 DWG、原生三维实体与布局打印用 AutoCAD 桌面和 AutoLISP；SketchUp MCP 建模并保存原生 SKP；Blender 5.2+/5.3 支持 SKP 导入、Metal Cycles/EEVEE 渲染、Live MCP 及 28 个内置 3D 子技能；Photoshop MCP 排版并交付分层 PSD。内置 GB/T 机械与建筑制图规范、DXF 验收、交付版本校验和可选 PDF 叠图。
+description: 在 macOS 上完成 CAD 制图、SketchUp 建模、Blender 渲染与 Photoshop 展板。用户提到 AutoCAD、DWG、DXF、AutoLISP、国标制图、出图打印、SketchUp、SKP、Blender、效果图渲染、展板或 PSD，或需要核对图纸尺寸、改图范围与交付版本时使用。DXF 用 cad-dxf MCP 或 ezdxf 无界面处理并经 AcCoreConsole 转 DWG；已有 DWG、原生三维实体与布局打印用 AutoCAD 桌面和 AutoLISP；SketchUp MCP 建模并保存原生 SKP；Blender 5.2+/5.3 支持 SKP 导入、Metal Cycles/EEVEE 渲染、Live MCP、28 个内置 3D 子技能及建筑室内出图参考库；Photoshop MCP 排版并交付分层 PSD。内置 GB/T 机械与建筑制图规范、DXF 验收、交付版本校验和可选 PDF 叠图。
 license: MIT
 ---
 
@@ -18,6 +18,7 @@ license: MIT
 | SketchUp 几何、墙体、门窗、群组、材质、场景，交付 SKP | `sketchup` MCP 通过 Ruby API 操作活动模型 | [SketchUp MCP](references/sketchup-mcp.md) |
 | SKP 导入 Blender，场景构建与出图 | [blender_render.py](scripts/blender_render.py)：无界面 CLI，或在 Live MCP 中调用 `blender_render.run(...)`；SketchUp 用 `9876`，Blender MCP 用 `9877` | [Blender 渲染](references/blender-render.md) |
 | 其他 Blender 5.2+/5.3 任务：建模、雕刻、拓扑 UV、PBR、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、风格化、剪辑、引擎导出、资产 QA | 加载 [blender-core](blender-skills/blender-core/SKILL.md)，按其路由表调用 [blender-skills/](blender-skills/) 中的子技能；`<skills_dir>` 即 `<skill_dir>/blender-skills` | 写或排错 `bpy` 时查 [api-changes-5x.md](blender-skills/blender-core/references/api-changes-5x.md) 与 [bpy-patterns.md](blender-skills/blender-core/references/bpy-patterns.md) |
+| Blender 建筑、室内、景观建模与出图的制作要点：相机构图、灯光、材质、陈设、植物配景、环境、大场景组织、合成 | 先按上两行选执行路线和脚本，再从[参考库索引](blender-library/index.md)按任务读对应指南 | 参考库只有文字说明；`bpy` 写法以 blender-core 的 5.x 规则为准 |
 | 建筑、室内、竞赛及客户汇报展板 | 默认用 `photoshop` MCP 连接本机 Photoshop，交付分层 PSD，按需导出 PDF 或预览图 | [Photoshop 展板](references/photoshop-mcp.md) |
 | 跨软件衔接，如 CAD 底模 → SketchUp → Blender → 展板 | 每次交接都核对单位、已知尺寸和源文件版本 | [跨软件衔接](references/pipeline-handoff.md) |
 

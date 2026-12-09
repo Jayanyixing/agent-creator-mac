@@ -1,6 +1,6 @@
 # SKP 到 Blender 导入、实时 MCP 控制与渲染
 
-支持两套无缝衔接的执行方式：**Live 实时操控桌面 Blender（`blender` MCP）** 与 **无界面后台出图（`blender_render.py`）**。更完整的建模/材质/动画/QA 等 28 个子技能已全量内置在 [blender-skills/](../blender-skills/)，入口与 5.x API 规则见 [blender-core](../blender-skills/blender-core/SKILL.md) 与 [api-changes-5x.md](../blender-skills/blender-core/references/api-changes-5x.md)。
+支持两套无缝衔接的执行方式：**Live 实时操控桌面 Blender（`blender` MCP）** 与 **无界面后台出图（`blender_render.py`）**。更完整的建模/材质/动画/QA 等 28 个子技能已全量内置在 [blender-skills/](../blender-skills/)，入口与 5.x API 规则见 [blender-core](../blender-skills/blender-core/SKILL.md) 与 [api-changes-5x.md](../blender-skills/blender-core/references/api-changes-5x.md)。建筑室内外的相机、灯光、材质、陈设和植物配景要点见[建筑与室内 Blender 参考库](../blender-library/index.md)。
 
 ## 1. 本地 MCP 环境与防冲突配置
 
