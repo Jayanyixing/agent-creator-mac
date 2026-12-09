@@ -19,7 +19,7 @@ license: MIT
 | SKP 导入 Blender，场景构建与出图 | [blender_render.py](scripts/blender_render.py)：无界面 CLI，或在 Live MCP 中调用 `blender_render.run(...)`；SketchUp 用 `9876`，Blender MCP 用 `9877` | [Blender 渲染](references/blender-render.md) |
 | 其他 Blender 5.2+/5.3 任务：建模、雕刻、拓扑 UV、PBR、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、风格化、剪辑、引擎导出、资产 QA | 加载 [blender-core](blender-skills/blender-core/SKILL.md)，按其路由表调用 [blender-skills/](blender-skills/) 中的子技能；`<skills_dir>` 即 `<skill_dir>/blender-skills` | 写或排错 `bpy` 时查 [api-changes-5x.md](blender-skills/blender-core/references/api-changes-5x.md) 与 [bpy-patterns.md](blender-skills/blender-core/references/bpy-patterns.md) |
 | Blender 建筑、室内、景观建模与出图的制作要点：相机构图、灯光、材质、陈设、植物配景、环境、大场景组织、合成 | 先按上两行选执行路线和脚本，再从[参考库索引](blender-library/index.md)按任务读对应指南 | 参考库只有文字说明；`bpy` 写法以 blender-core 的 5.x 规则为准 |
-| 建筑、室内、竞赛及客户汇报展板 | 默认用 `photoshop` MCP 连接本机 Photoshop，交付分层 PSD，按需导出 PDF 或预览图 | [Photoshop 展板](references/photoshop-mcp.md) |
+| 建筑、室内、竞赛及客户汇报展板 | 默认用 `photoshop` MCP 连接本机 Photoshop；**硬性交付分层 PSD**（禁止拼合），完成后做去 AI 痕迹审核并跑 [psd_audit.py](scripts/psd_audit.py)，按需导出 PDF 或预览图 | [Photoshop 展板](references/photoshop-mcp.md) |
 | 跨软件衔接，如 CAD 底模 → SketchUp → Blender → 展板 | 每次交接都核对单位、已知尺寸和源文件版本 | [跨软件衔接](references/pipeline-handoff.md) |
 
 ## 开工前
@@ -46,6 +46,7 @@ license: MIT
 - **关键位置或局部修改范围**：按批准底图或任务书写 [DXF 验收规则](references/dxf-qa.md)，核对轴线端点、弧墙半径、标高文字或同源改图范围。移动墙或轴线时核对端点坐标。
 - **正式交付 DWG、DXF、PDF 或 PSD**：对准备复核的文件建立[交付版本记录](references/delivery-review.md)，注明布局、页码和检查项。完成 DWG 重开、尺寸实测和 PDF 视觉检查后再验证版本；文件有变化就重新复核。
 - **对照两版 PDF**：按[可选 PDF 叠图](references/pdf-overlay.md)逐页对齐并定位差异。线宽、字体和打印比例按最终纸面核验；预期外观一致的重打件可逐页渲染比对。
+- **展板 PSD**：必须是分层 PSD，不得拼合或栅格化文字。交付前按[收尾审核](references/photoshop-mcp.md#收尾审核去除-ai-痕迹留下制作痕迹)逐区去除 AI 痕迹、保留制作痕迹，并用 [psd_audit.py](scripts/psd_audit.py) 自检，`FAIL` 清零后再交付。
 - **可编辑 SKP**：按 [SketchUp 建模与验收](references/sketchup-mcp.md#建模与验收)从最终路径重开并检查。
 
 ## AutoCAD 桌面操作
