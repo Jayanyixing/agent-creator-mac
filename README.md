@@ -10,7 +10,7 @@
 - **关键几何验收**可按批准坐标核对轴线或墙线两端，并核查圆弧半径、标高文字、线长与标注，支持比对同源 DXF 的改动范围。[DXF 验收指南](skills/cad-creator-mac/references/dxf-qa.md)
 - **交付版本校验**把复核过的布局、页码和检查项关联到 DWG、DXF 或 PDF 的 SHA-256，交付时列出有变化或缺失的文件。[版本校验指南](skills/cad-creator-mac/references/delivery-review.md)
 - **可选 PDF 叠图**使用 OmniCAD v1.3.0 对齐两版矢量 PDF，标出线条及文字差异。同版重打可逐页比较渲染外观。[PDF 叠图与重打比对](skills/cad-creator-mac/references/pdf-overlay.md)
-- **SketchUp MCP 与全套 Blender 管线** 通过本机 Ruby 扩展创建几何、墙体、门窗、群组、材质与场景并保存原生 SKP；支持通过 [blender_render.py](skills/cad-creator-mac/scripts/blender_render.py) 自动导入 SKP 导出模型至 macOS Blender（Apple Silicon Metal Cycles），同时全量内置 [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) 的 28 个 Blender 5.2+/5.3 子技能（建模、雕刻、UV、PBR 材质、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、资产 QA 与引擎导出）与 Live MCP 联动。
+- **SketchUp MCP 与全套 Blender 管线** 通过本机 Ruby 扩展创建几何、墙体、门窗、群组、材质与场景并保存原生 SKP；支持通过 [blender_render.py](skills/cad-creator-mac/scripts/blender_render.py) 自动导入 SKP 导出模型至 macOS Blender（Apple Silicon Metal Cycles），同时全量内置 [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) 的 28 个 Blender 5.2+/5.3 子技能（建模、雕刻、UV、PBR 材质、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、资产 QA 与引擎导出）与 Live MCP 联动。另收录 [arjun988/blender-skills](https://github.com/arjun988/blender-skills) 中 12 篇建筑可视化、相机、灯光、材质、陈设、植物配景、环境与合成指南，作为 Blender 建筑出图参考库。[参考库索引](skills/cad-creator-mac/blender-library/index.md)
 - **Photoshop 展板**通过本机 Photoshop MCP 排版 CAD 图、渲染图和必要标注，保存可编辑的分层 PSD，并按需导出 PDF 或预览图。[展板工作流与各客户端配置](skills/cad-creator-mac/references/photoshop-mcp.md)
 - **GB/T 国标制图内置**：涵盖幅面、图框边距与比例（GB/T 14689 / 14690）、机械图线宽（GB/T 17450 / 4457.4）与字高（GB/T 14691 / 14665），以及建筑图线宽组、轴号、标高和索引符号（GB/T 50001 / 50104）、`ByLayer` / 0 层建块铁律、标注三不原则、中文字体统一（防 `???` 与 SHX 混排）、剖视图后壁可见轮廓线规则。
 - **安全批量执行与防踩坑**：提供 [batch-task.lsp](skills/cad-creator-mac/scripts/batch-task.lsp) 事务助手，执行前校验活动文档/空间/命令空闲状态，自动包裹撤销组并恢复临时系统变量（如 `OSMODE`、`CMDECHO`）；内置防串图、防 `_AUDIT`/`_PURGE` 交互挂起、打印完成后回读新 PDF等实战护栏。
@@ -171,6 +171,7 @@ agent-creator-mac/
 │   │   ├── blender-lighting-lookdev/        # 布光、转台与相机规范
 │   │   ├── blender-asset-qa/                # 几何/法线/UV/贴图自动化检查与预览表
 │   │   └── ...                              # 其余 24 个专项子技能（建模/材质/节点/绑定/动画/仿真/导出等）
+│   ├── blender-library/                     # 建筑与室内 Blender 参考库：arjun988/blender-skills 12 篇指南（MIT）
 │   └── references/
 │       ├── client-setup.md                  # 各客户端技能目录与 MCP 注册命令
 │       ├── pipeline-handoff.md              # 跨软件衔接与单位对照
@@ -200,4 +201,4 @@ agent-creator-mac/
 ## 验证与许可证
 
 - 冒烟测试用例与各客户端实测记录见 [tests/smoke-test.md](tests/smoke-test.md)。
-- 本项目采用 [MIT](LICENSE) 许可证开源。
+- 本项目采用 [MIT](LICENSE) 许可证开源。内置的 [blender-skills/](skills/cad-creator-mac/blender-skills/) 与 [blender-library/](skills/cad-creator-mac/blender-library/) 分别沿用其上游的 MIT 许可证（[blender-skills 许可证](skills/cad-creator-mac/blender-skills/LICENSE)、[blender-library 许可证](skills/cad-creator-mac/blender-library/LICENSE)）。
