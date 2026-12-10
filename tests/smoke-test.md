@@ -22,7 +22,7 @@
 
 ## 无界面 DXF 用例
 
-在配置 `cad-dxf` 的客户端，用 [操作指南](../skills/cad-creator-mac/references/headless-dxf.md) 生成板件样例。回读确认一条闭合轮廓和四个 Ø10 mm 原生圆。另存副本并将四孔改为 Ø12 mm。重开核对单位、板件四角、孔径和结构审计结果，并检查源 DXF 内容未被改写。
+在配置 `cad-dxf` 的客户端，用 [操作指南](../skills/agent-creator-mac/references/headless-dxf.md) 生成板件样例。回读确认一条闭合轮廓和四个 Ø10 mm 原生圆。另存副本并将四孔改为 Ø12 mm。重开核对单位、板件四角、孔径和结构审计结果，并检查源 DXF 内容未被改写。
 
 ## 已记录的验证范围
 
@@ -34,13 +34,13 @@
 
 ## SKP → Blender 渲染用例
 
-- **脚本自检**：运行 `python3 skills/cad-creator-mac/scripts/blender_render.py --self-test` 返回 `SELF_TEST_OK`。
+- **脚本自检**：运行 `python3 skills/agent-creator-mac/scripts/blender_render.py --self-test` 返回 `SELF_TEST_OK`。
 - **实测模型**：已在 macOS 27.3（Apple M5）+ SketchUp 2026（26.0.428 / SU MCP Bridge 1.6.0）+ Blender 5.3.0 上以 374 MB 建筑组团实图完成闭环验证：
   - 通过 Bridge `127.0.0.1:9876` 执行 `export_for_render` 导出米制 OBJ（682 MiB / 4297 贴图 / 27568 继承材质面烘焙）与相机 JSON；
   - `blender_render.py` 用时 6.9s 导入 762 万面 / 4331 材质，自动启用 `METAL:Apple M5 (GPU - 8 cores)`、修复材质 `Kd` 与玻璃/水体粗糙度、配置 `SINGLE_SCATTERING` 物理天空与下半球背景填充并保存 `.blend`；
   - 验证默认视角、`--camera birdseye` 与 `--eye/--target` 自定义中庭视角 Cycles 渲染（1600px / 48–64 采样，约 10–18s 出图）及 `--info` 只读回读。
 - **Live MCP 双端并发**：已在 SketchUp 2026（`127.0.0.1:9876`）持续运行的同时，实测打开 Blender 5.3.0 桌面端自动监听 `127.0.0.1:9877`（`blender_mcp.py`），并通过 `uvx mcp-for-blender --port 9877` 完成 `get_scene_info` 与 `execute_blender_code` 实机调用。
-- **内置全套 `blender-skills` 脚本校验**：实测通过 `skills/cad-creator-mac/blender-skills/blender-core/scripts/run_in_blender.py` 调用 `env_report.py` 与 `blender-asset-qa/scripts/qa_check.py` 均正常返回结构化 JSON 结果。
+- **内置全套 `blender-skills` 脚本校验**：实测通过 `skills/agent-creator-mac/blender-skills/blender-core/scripts/run_in_blender.py` 调用 `env_report.py` 与 `blender-asset-qa/scripts/qa_check.py` 均正常返回结构化 JSON 结果。
 - `blender_render.py` 的 Live 替换已改为不重置偏好设置的新建空文件：已用 pip 包 `bpy` 5.3.0 在后台验证，替换后已启用的插件保持启用，改回旧写法时该检查失败。尚待在挂着 `blender` MCP 的桌面 Blender 中实测：传 `replace_scene=True` 后 MCP 连接不中断。
 
 ## 安装同步用例

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent-creator-mac"
+  short_description: "macOS CAD、SketchUp、Blender、建筑 PPT 与 Photoshop 展板"
+  default_prompt: "用 $agent-creator-mac 保留原版式，精修建筑汇报 PPT 的字体与标题并复核。"

@@ -34,7 +34,7 @@ hermes mcp add photoshop --command "$photoshop_node" --env ANALYTICS_DISABLED=1 
 ```json
 "photoshop": {
   "command": "/absolute/path/to/node",
-  "args": ["/absolute/path/to/cad-creator-mac/mcp/photoshop/node_modules/@alisaitteke/photoshop-mcp/dist/index.js"],
+  "args": ["/absolute/path/to/agent-creator-mac/mcp/photoshop/node_modules/@alisaitteke/photoshop-mcp/dist/index.js"],
   "env": {
     "ANALYTICS_DISABLED": "1",
     "PSMCP_FEEDBACK": "0",

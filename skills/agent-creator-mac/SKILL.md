@@ -1,10 +1,12 @@
 ---
-name: cad-creator-mac
-description: 在 macOS 上完成 CAD 制图、SketchUp 建模、Blender 渲染与 Photoshop 展板。用户提到 AutoCAD、DWG、DXF、AutoLISP、国标制图、出图打印、SketchUp、SKP、Blender、效果图渲染、展板或 PSD，或需要核对图纸尺寸、改图范围与交付版本时使用。DXF 用 cad-dxf MCP 或 ezdxf 无界面处理并经 AcCoreConsole 转 DWG；已有 DWG、原生三维实体与布局打印用 AutoCAD 桌面和 AutoLISP；SketchUp MCP 建模并保存原生 SKP；Blender 5.2+/5.3 支持 SKP 导入、Metal Cycles/EEVEE 渲染、Live MCP、28 个内置 3D 子技能及建筑室内出图参考库；Photoshop MCP 排版并交付分层 PSD。内置 GB/T 机械与建筑制图规范、DXF 验收、交付版本校验和可选 PDF 叠图。
+name: agent-creator-mac
+description: 在 macOS 上完成 CAD 制图、SketchUp 建模、Blender 渲染、建筑汇报 PPT 和 Photoshop 展板。用于 DWG/DXF、AutoLISP、SKP、Blender、效果图、项目方案 PPTX 的模板排版、字体与艺术字精修、客户预览 PDF 水印、分层 PSD 和交付验收。内置 GB/T 制图规范、分级验收、图纸回读、28 项 Blender 子技能及建筑室内出图指南。
 license: MIT
 ---
 
-# macOS CAD、SketchUp、Blender 与 Photoshop 展板
+# Agent-creator-mac
+
+macOS 上的 CAD、SketchUp、Blender、方案 PPT 与 Photoshop 展板工作流。
 
 `<skill_dir>` 指本文件所在目录的绝对路径；命令行示例写作 `"$skill_dir"`，运行前先设好该变量。各客户端的目录和 MCP 注册见[客户端配置](references/client-setup.md)。
 
@@ -19,20 +21,23 @@ license: MIT
 | SKP 导入 Blender，场景构建与出图 | [blender_render.py](scripts/blender_render.py)：无界面 CLI，或在 Live MCP 中调用 `blender_render.run(...)`；SketchUp 用 `9876`，Blender MCP 用 `9877` | [Blender 渲染](references/blender-render.md) |
 | 其他 Blender 5.2+/5.3 任务：建模、雕刻、拓扑 UV、PBR、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、风格化、剪辑、引擎导出、资产 QA | 加载 [blender-core](blender-skills/blender-core/SKILL.md)，按其路由表调用 [blender-skills/](blender-skills/) 中的子技能；`<skills_dir>` 即 `<skill_dir>/blender-skills` | 写或排错 `bpy` 时查 [api-changes-5x.md](blender-skills/blender-core/references/api-changes-5x.md) 与 [bpy-patterns.md](blender-skills/blender-core/references/bpy-patterns.md) |
 | Blender 建筑、室内、景观建模与出图的制作要点：相机构图、灯光、材质、陈设、植物配景、环境、大场景组织、合成 | 先按上两行选执行路线和脚本，再从[参考库索引](blender-library/index.md)按任务读对应指南 | 参考库只有文字说明；`bpy` 写法以 blender-core 的 5.x 规则为准 |
+| 建筑方案汇报 PPTX、按参考排版、保版精修、客户预览 PDF | 用定稿图模和勘测资料做可编辑 PPTX；明确锁定版式或允许重排 | [建筑汇报 PPT：设计、局改与交付](architecture-ppt-design/SKILL.md) |
 | 建筑、室内、竞赛及客户汇报展板 | 默认用 `photoshop` MCP 连接本机 Photoshop；**硬性交付分层 PSD**（禁止拼合），完成后做去 AI 痕迹审核并跑 [psd_audit.py](scripts/psd_audit.py)，按需导出 PDF 或预览图 | [Photoshop 展板](references/photoshop-mcp.md) |
 | 跨软件衔接，如 CAD 底模 → SketchUp → Blender → 展板 | 每次交接都核对单位、已知尺寸和源文件版本 | [跨软件衔接](references/pipeline-handoff.md) |
 
 ## 开工前
 
-1. **检查所需工具。** 按所选路线确认工具可用：
+1. **记下本轮验收依据。** 从需求中记下目标文件、单位、修改范围、交付格式和关键尺寸。客户同时委托 PPT 和展板但分批制作时，分别记录本轮页数和展板尺寸，不把展板图幅套给 PPT，也不提前制作后续交付物。已有文件按授权原位更新或另存副本，不改动无关内容。
+2. **先读源件，再开应用。** 对聊天附件，特别是指向应用缓存的 `@file` 路径，用制作流程实际访问文件的环境尝试二进制只读打开并读取少量字节（如 Python `with open(path, 'rb') as f: f.read(16)`）。路径存在、能读到文件大小、应用启动命令返回成功，都不等于附件可读。区分路径不存在和文件存在但拒读；关键源件读不到，优先用已有可读副本，否则只请用户从原应用另存到项目目录后重传必要文件。未读的原件不拿截图冒充，也不发打开失败的文件当成品。
+3. **区分资料用途。** 用项目勘测资料确认基地和边界，用定稿 CAD/SKP 确认方案几何；异地参考只借用读图顺序和图面组织，不沿用它的底图、地名或周边点位。要求卫星图区位配实拍时，先核对实际点位与建筑名称，再将同一编号用于地图标记和实拍图注，附可核查的图源。没有核实到照片就明确缺项，不以效果图、生成图或其他建筑照片代替。
+4. **检查所需工具。** 按所选路线确认工具可用：
    - 无界面 DXF：有 `drawing_summary` 工具，或 `python3 -c "import ezdxf"` 成功。
    - DXF→DWG：能找到 `AcCoreConsole`，或已设 `ACCORECONSOLE_BIN`。
    - AutoCAD 桌面：客户端有桌面控制工具，且能读到目标 AutoCAD 窗口。
    - SketchUp：`ping` 和 `model_info` 都有响应。
    - Blender：Live 模式下 `get_scene_info` 有响应；无界面运行时 `blender_render.py --self-test` 通过，并能找到 Blender。
    - Photoshop：`photoshop_ping` 有响应。
-2. **工具缺失时先说明。** 告诉用户缺什么，以及对应指南里的配置方法。不要擅自改用另一条路线交付不同的格式或文件；用户同意后再换路线。
-3. **记下验收依据。** 从需求中记下目标文件、单位、修改范围、交付格式和关键尺寸。已有文件按用户要求原位更新或另存副本；不改动与任务无关的内容。
+   - 工具缺失时说明影响范围和对应指南；不要擅自换成交付不同格式或文件的路线。
 
 ## CAD 工程图规则
 
@@ -46,6 +51,7 @@ license: MIT
 - **关键位置或局部修改范围**：按批准底图或任务书写 [DXF 验收规则](references/dxf-qa.md)，核对轴线端点、弧墙半径、标高文字或同源改图范围。移动墙或轴线时核对端点坐标。
 - **正式交付 DWG、DXF、PDF 或 PSD**：对准备复核的文件建立[交付版本记录](references/delivery-review.md)，注明布局、页码和检查项。完成 DWG 重开、尺寸实测和 PDF 视觉检查后再验证版本；文件有变化就重新复核。
 - **对照两版 PDF**：按[可选 PDF 叠图](references/pdf-overlay.md)逐页对齐并定位差异。线宽、字体和打印比例按最终纸面核验；预期外观一致的重打件可逐页渲染比对。
+- **建筑汇报 PPTX**：从交付路径重开核对页数、版式、实际字体与图件编辑性；客户预览 PDF 另存并检查页码、水印和裁切。见[建筑汇报 PPT](architecture-ppt-design/SKILL.md)。
 - **展板 PSD**：必须是分层 PSD，不得拼合或栅格化文字。交付前按[收尾审核](references/photoshop-mcp.md#收尾审核去除-ai-痕迹留下制作痕迹)逐区去除 AI 痕迹、保留制作痕迹，并用 [psd_audit.py](scripts/psd_audit.py) 自检，`FAIL` 清零后再交付。
 - **可编辑 SKP**：按 [SketchUp 建模与验收](references/sketchup-mcp.md#建模与验收)从最终路径重开并检查。
 

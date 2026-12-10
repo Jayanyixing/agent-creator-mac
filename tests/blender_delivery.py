@@ -15,7 +15,7 @@ import addon_utils
 if not bpy.app.background:
     raise RuntimeError("Run this test in a separate background Blender instance")
 
-scripts = Path(__file__).resolve().parents[1] / "skills/cad-creator-mac/scripts"
+scripts = Path(__file__).resolve().parents[1] / "skills/agent-creator-mac/scripts"
 sys.path.insert(0, str(scripts))
 import blender_render as renderer
 

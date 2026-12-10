@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills/cad-creator-mac/scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills/agent-creator-mac/scripts"
 sys.path.insert(0, str(SCRIPTS))
 import dxf_to_dwg as converter
 

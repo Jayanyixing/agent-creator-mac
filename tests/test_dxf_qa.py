@@ -12,7 +12,7 @@ try:
 except ImportError:
     ezdxf = None
 
-CLI = Path(__file__).resolve().parents[1] / "skills/cad-creator-mac/scripts/dxf_qa.py"
+CLI = Path(__file__).resolve().parents[1] / "skills/agent-creator-mac/scripts/dxf_qa.py"
 
 
 @unittest.skipIf(ezdxf is None, "DXF QA tests require ezdxf")

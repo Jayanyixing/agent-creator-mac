@@ -7,7 +7,7 @@ import unittest
 from importlib.util import find_spec
 from pathlib import Path
 
-CLI = Path(__file__).resolve().parents[1] / "skills/cad-creator-mac/scripts/psd_audit.py"
+CLI = Path(__file__).resolve().parents[1] / "skills/agent-creator-mac/scripts/psd_audit.py"
 
 
 @unittest.skipUnless(find_spec("psd_tools") is not None, "requires requirements-psd-audit.txt")

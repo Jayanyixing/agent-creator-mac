@@ -2,17 +2,17 @@
 
 ## 技能目录
 
-`<skill_dir>` 指本技能 `SKILL.md` 所在目录的绝对路径。以本次加载的 `SKILL.md` 实际路径为准；未知时按客户端查下表。命令行示例写作 `"$skill_dir"`，运行前先设置变量，例如 `skill_dir="$HOME/.claude/skills/cad-creator-mac"`。内置 Blender 子技能里的 `<skills_dir>` 是 `<skill_dir>/blender-skills`。
+`<skill_dir>` 指本技能 `SKILL.md` 所在目录的绝对路径。以本次加载的 `SKILL.md` 实际路径为准；未知时按客户端查下表。命令行示例写作 `"$skill_dir"`，运行前先设置变量，例如 `skill_dir="$HOME/.claude/skills/agent-creator-mac"`。内置 Blender 子技能里的 `<skills_dir>` 是 `<skill_dir>/blender-skills`。
 
 | 客户端 | 用户级技能目录 |
 | :--- | :--- |
-| Codex | `~/.codex/skills/cad-creator-mac` |
-| Claude Code | `~/.claude/skills/cad-creator-mac` |
-| Google Antigravity | `~/.gemini/config/skills/cad-creator-mac` |
-| Gemini CLI | `~/.gemini/skills/cad-creator-mac` |
-| Hermes | `~/.hermes/skills/cad-creator-mac` |
+| Codex | `~/.codex/skills/agent-creator-mac`（可用 `CODEX_HOME` 覆盖） |
+| Claude Code | `~/.claude/skills/agent-creator-mac` |
+| Google Antigravity | `~/.gemini/config/skills/agent-creator-mac` |
+| Gemini CLI | `~/.gemini/skills/agent-creator-mac` |
+| Hermes | `$HERMES_HOME/skills/agent-creator-mac`（未设置时为 `~/.hermes/skills/agent-creator-mac`） |
 
-更新仓库后，在 Mac 的仓库根目录运行 `./install.sh`，把技能同步到上表中已存在的客户端目录。脚本先备份旧版本，并保留已安装的 `mcp/photoshop/node_modules`。可先加 `--dry-run` 预览，或用 `--client claude` 等参数只装指定客户端。
+更新仓库后，先在根目录用 `./install.sh --dry-run` 查看改动，再运行 `./install.sh`。可重复传入 `--client` 来限定同步范围。旧技能 `cad-creator-mac` 会先备份再迁移；已安装的 `mcp/photoshop/node_modules` 保留，旧目录只保留 Photoshop MCP 兼容路径，不注册同名旧技能。如果新旧技能同时存在，安装器停止，不覆盖。
 
 ## MCP 注册
 

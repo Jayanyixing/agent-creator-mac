@@ -17,7 +17,7 @@
 以下示例使用 uv，按需在隔离环境中运行。将 `skill_dir` 设为当前客户端的技能目录（见[客户端配置](client-setup.md#技能目录)）。输出目录须使用新名称；两份文件的页码均从 1 开始。
 
 ```sh
-skill_dir="$HOME/.claude/skills/cad-creator-mac"  # 按所用客户端替换
+skill_dir="$HOME/.claude/skills/agent-creator-mac"  # 按所用客户端替换
 uv run --no-project --isolated --python 3.12 --with-requirements "$skill_dir/scripts/requirements-pdf-overlay.txt" \
   python -m omnicad pdf-compare "改前.pdf" "改后.pdf" controls.json "叠图-第2页" \
   --reference-page 2 --generated-page 2

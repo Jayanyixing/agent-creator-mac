@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-CLI = Path(__file__).resolve().parents[1] / "skills/cad-creator-mac/scripts/delivery_version.py"
+CLI = Path(__file__).resolve().parents[1] / "skills/agent-creator-mac/scripts/delivery_version.py"
 sys.path.insert(0, str(CLI.parent))
 import delivery_version
 
