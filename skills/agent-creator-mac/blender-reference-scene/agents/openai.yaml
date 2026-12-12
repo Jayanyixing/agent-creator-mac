@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender 空间复刻"
+  short_description: "结合实测尺寸和多机位参考复刻室内空间，检查净距和分格"
+  default_prompt: "用 $blender-reference-scene 按平面图和照片复刻房间，核对洞口净宽和柜体分格。"

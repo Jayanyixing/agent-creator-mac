@@ -1,6 +1,6 @@
 ---
 name: agent-creator-mac
-description: 在 macOS 上完成 CAD 制图、SketchUp 建模、Blender 渲染、建筑汇报 PPT 和 Photoshop 展板。用于 DWG/DXF、AutoLISP、SKP、Blender、效果图、项目方案 PPTX 的模板排版、字体与艺术字精修、客户预览 PDF 水印、分层 PSD 和交付验收。内置 GB/T 制图规范、分级验收、图纸回读、28 项 Blender 子技能及建筑室内出图指南。
+description: 在 macOS 上完成 CAD 制图、SketchUp 建模、Blender 实物与室内复刻、渲染、建筑汇报 PPT 和 Photoshop 展板。用于 DWG/DXF、AutoLISP、SKP、Blender、效果图、项目方案 PPTX 的模板排版、字体与艺术字精修、客户预览 PDF 水印、分层 PSD 和交付验收。内置 GB/T 制图规范、分级验收、图纸回读、Blender 参考图比对、局部剖面和 GLB 回读。
 license: MIT
 ---
 
@@ -19,8 +19,10 @@ macOS 上的 CAD、SketchUp、Blender、方案 PPT 与 Photoshop 展板工作流
 | 保留既有布局、块、外参和样式的 DWG 改图；AutoCAD 原生三维实体；按既有布局交互打印；用户明确要求操作 AutoCAD 桌面端 | AutoCAD 桌面 + AutoLISP；用户指定 AutoLISP 或原生打印工序时照做 | 下文 [AutoCAD 桌面操作](#autocad-桌面操作) |
 | SketchUp 几何、墙体、门窗、群组、材质、场景，交付 SKP | `sketchup` MCP 通过 Ruby API 操作活动模型 | [SketchUp MCP](references/sketchup-mcp.md) |
 | SKP 导入 Blender，场景构建与出图 | [blender_render.py](scripts/blender_render.py)：无界面 CLI，或在 Live MCP 中调用 `blender_render.run(...)`；SketchUp 用 `9876`，Blender MCP 用 `9877` | [Blender 渲染](references/blender-render.md) |
-| 其他 Blender 5.2+/5.3 任务：建模、雕刻、拓扑 UV、PBR、烘焙、几何节点、绑定、动画、布料、毛发、日夜天气、仿真、风格化、剪辑、引擎导出、资产 QA | 加载 [blender-core](blender-skills/blender-core/SKILL.md)，按其路由表调用 [blender-skills/](blender-skills/) 中的子技能；`<skills_dir>` 即 `<skill_dir>/blender-skills` | 写或排错 `bpy` 时查 [api-changes-5x.md](blender-skills/blender-core/references/api-changes-5x.md) 与 [bpy-patterns.md](blender-skills/blender-core/references/bpy-patterns.md) |
-| Blender 建筑、室内、景观建模与出图的制作要点：相机构图、灯光、材质、陈设、植物配景、环境、大场景组织、合成 | 先按上两行选执行路线和脚本，再从[参考库索引](blender-library/index.md)按任务读对应指南 | 参考库只有文字说明；`bpy` 写法以 blender-core 的 5.x 规则为准 |
+| 实物照片复刻、异型局改、开口厚度与隆起、纹理接缝 | 对齐机位，分开核对轮廓、局部剖面、灰模和成品材质 | [实物复刻与验收](blender-workbench/SKILL.md) |
+| 依据建筑照片、室内透视或图纸复刻空间 | 区分实测和推断，固定相机，多视角检查洞口净距和构件位置 | [空间复刻与尺寸](blender-reference-scene/SKILL.md) |
+| Blender 5.2/5.3 通用建模、材质、动画、合成、渲染和导出 | 从 [blender-core](blender-skills/blender-core/SKILL.md) 按任务只读所需子技能，示例中的 `skills/` 对应 `<skill_dir>/blender-skills/` | [5.x API](blender-skills/blender-core/references/api-changes-5x.md) 与 [bpy 用法](blender-skills/blender-core/references/bpy-patterns.md) |
+| Blender 建筑、室内、景观建模与出图的制作要点：相机构图、灯光、材质、陈设、植物配景、环境、大场景组织、合成 | 按需选执行路线和脚本，再从[参考库索引](blender-library/index.md)按任务读对应指南 | 参考库只有文字说明；`bpy` 写法以 blender-core 的 5.x 规则为准 |
 | 建筑方案汇报 PPTX、按参考排版、保版精修、客户预览 PDF | 用定稿图模和勘测资料做可编辑 PPTX；明确锁定版式或允许重排 | [建筑汇报 PPT：设计、局改与交付](architecture-ppt-design/SKILL.md) |
 | 建筑、室内、竞赛及客户汇报展板 | 默认用 `photoshop` MCP 连接本机 Photoshop；**硬性交付分层 PSD**（禁止拼合），完成后做去 AI 痕迹审核并跑 [psd_audit.py](scripts/psd_audit.py)，按需导出 PDF 或预览图 | [Photoshop 展板](references/photoshop-mcp.md) |
 | 跨软件衔接，如 CAD 底模 → SketchUp → Blender → 展板 | 每次交接都核对单位、已知尺寸和源文件版本 | [跨软件衔接](references/pipeline-handoff.md) |
@@ -35,7 +37,7 @@ macOS 上的 CAD、SketchUp、Blender、方案 PPT 与 Photoshop 展板工作流
    - DXF→DWG：能找到 `AcCoreConsole`，或已设 `ACCORECONSOLE_BIN`。
    - AutoCAD 桌面：客户端有桌面控制工具，且能读到目标 AutoCAD 窗口。
    - SketchUp：`ping` 和 `model_info` 都有响应。
-   - Blender：Live 模式下 `get_scene_info` 有响应；无界面运行时 `blender_render.py --self-test` 通过，并能找到 Blender。
+   - Blender 有磁盘文件时优先后台运行 `run_in_blender.py --tool env_report`。检查未保存的桌面场景用 `blender`，API 查询和独立试验可选 `blender_lab`。见 [MCP 配置与排错](references/blender-mcp.md)。
    - Photoshop：`photoshop_ping` 有响应。
    - 工具缺失时说明影响范围和对应指南；不要擅自换成交付不同格式或文件的路线。
 
@@ -53,6 +55,7 @@ macOS 上的 CAD、SketchUp、Blender、方案 PPT 与 Photoshop 展板工作流
 - **对照两版 PDF**：按[可选 PDF 叠图](references/pdf-overlay.md)逐页对齐并定位差异。线宽、字体和打印比例按最终纸面核验；预期外观一致的重打件可逐页渲染比对。
 - **建筑汇报 PPTX**：从交付路径重开核对页数、版式、实际字体与图件编辑性；客户预览 PDF 另存并检查页码、水印和裁切。见[建筑汇报 PPT](architecture-ppt-design/SKILL.md)。
 - **展板 PSD**：必须是分层 PSD，不得拼合或栅格化文字。交付前按[收尾审核](references/photoshop-mcp.md#收尾审核去除-ai-痕迹留下制作痕迹)逐区去除 AI 痕迹、保留制作痕迹，并用 [psd_audit.py](scripts/psd_audit.py) 自检，`FAIL` 清零后再交付。
+- **Blender 交付**按用途做[网格检查](blender-skills/blender-asset-qa/SKILL.md)。复刻另对照原图、重点局部和第二机位。GLB 等交换格式从最终交付路径[独立回读](blender-skills/blender-interchange-qa/SKILL.md)。区分运行成功、各检查通过和未核实部分。
 - **可编辑 SKP**：按 [SketchUp 建模与验收](references/sketchup-mcp.md#建模与验收)从最终路径重开并检查。
 
 ## AutoCAD 桌面操作

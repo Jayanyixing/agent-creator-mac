@@ -173,7 +173,9 @@ def _run_in_blender(args: argparse.Namespace, raw_argv: list[str], *, live=False
         w = bpy.data.worlds.new("World")
         if w.node_tree is None:
             w.use_nodes = True
-        w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.3
+        # The default node name follows the user's Blender interface language.
+        background = next(n for n in w.node_tree.nodes if n.bl_idname == "ShaderNodeBackground")
+        background.inputs["Strength"].default_value = 0.3
         sc.world = w
 
     device_used = _configure_render(bpy, sc, args.engine, args.samples, args.width, args.height, aspect, args.exposure)

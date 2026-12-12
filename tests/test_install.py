@@ -17,7 +17,7 @@ class InstallTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.home = Path(tmp.name) / 'Home with spaces'
+        self.home = Path(tmp.name).resolve() / 'Home with spaces'
         self.profile = self.home / '.hermes/profiles/test'
         self.env = dict(os.environ, HOME=str(self.home), HERMES_HOME=str(self.profile),
                         XDG_STATE_HOME=str(self.home / 'state'))
@@ -48,6 +48,10 @@ class InstallTest(unittest.TestCase):
         ppt = new / 'architecture-ppt-design/SKILL.md'
         self.assertIn('architecture-ppt-design/SKILL.md', (new / 'SKILL.md').read_text())
         self.assertIn('name: architecture-ppt-design', ppt.read_text())
+        for relative in ("blender-workbench/scripts/section_probe.py",
+                         "blender-reference-scene/scripts/check_dimensions.py",
+                         "blender-skills/blender-interchange-qa/scripts/check_export.py"):
+            self.assertEqual((new / relative).read_bytes(), (ROOT / "skills" / NEW / relative).read_bytes())
         self.assertFalse((old / 'SKILL.md').exists())
         self.assertEqual((old / RUNTIME).resolve(), new / RUNTIME)
         self.assertEqual((old / RUNTIME).read_text(), 'installed runtime')

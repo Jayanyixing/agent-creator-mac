@@ -46,3 +46,20 @@
 ## 安装同步用例
 
 - 在 Mac 上运行 `./install.sh --dry-run`，确认只列出已安装客户端的内容差异且不写入；再运行 `./install.sh`，确认 `mcp/photoshop/node_modules` 保留、旧文件已备份、符号链接安装被跳过，重开客户端后能加载新版技能。脚本已在 Linux 的 bash 与 rsync 3.2 上用临时目录验证，尚待在 macOS 自带的 bash 3.2 和 rsync 上实测。
+
+## Blender 参考复刻与交付检查
+
+```sh
+skill_dir="$PWD/skills/agent-creator-mac"
+runner="$skill_dir/blender-skills/blender-core/scripts/run_in_blender.py"
+python3 "$runner" --list
+python3 "$runner" --tool env_report
+python3 "$runner" --tool check_export -- --help
+python3 -B tests/test_blender_reference.py
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
+  --python-exit-code 1 --python tests/blender_delivery.py
+```
+
+- v2.0.0 的工具目录包含 45 个后台入口。测试实测模拟门洞，核对 900 mm 净距、错误尺寸、推断值、比例冲突、缺失对象与未完成的报告。径向剖面用平面、凸起和漏采检查诊断与退出状态。没有 Blender 时跳过需要真实场景的用例。设置 `BLENDER_EXE` 可以指定其他路径。
+- 桌面桥的安装测试仅写临时目录，验证预检、备份、重复执行与拒绝降级。连接测试按 [MCP 指南](../skills/agent-creator-mac/references/blender-mcp.md) 单独进行。桌面端核对协议和场景。Lab 在独立进程查询 `bpy.types.Object`、对象列表和文件路径，退出后关闭 9878。
+- 检查[实物流程](../skills/agent-creator-mac/blender-workbench/SKILL.md)时，使用同一相机拍摄两张具有透明轮廓的图。自对照的 IoU 应为 1。移动物体后，未配准的轮廓和特征点应有偏移。两张全不透明且无有效遮罩的图片只给出目检证据。交换格式按最终交付路径回读，故意设置错误外形尺寸时，`--require-pass` 应返回退出码 3。

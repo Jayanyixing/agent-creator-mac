@@ -1,14 +1,10 @@
 # SKP 到 Blender 导入、实时 MCP 控制与渲染
 
-支持两套无缝衔接的执行方式：**Live 实时操控桌面 Blender（`blender` MCP）** 与 **无界面后台出图（`blender_render.py`）**。更完整的建模/材质/动画/QA 等 28 个子技能已全量内置在 [blender-skills/](../blender-skills/)，入口与 5.x API 规则见 [blender-core](../blender-skills/blender-core/SKILL.md) 与 [api-changes-5x.md](../blender-skills/blender-core/references/api-changes-5x.md)。建筑室内外的相机、灯光、材质、陈设和植物配景要点见[建筑与室内 Blender 参考库](../blender-library/index.md)。
+批量渲染使用 [blender_render.py](../scripts/blender_render.py)。需要观察桌面实时改动时用 `blender` MCP。通用建模、材质、动画与 QA 见 [blender-core](../blender-skills/blender-core/SKILL.md)。相机、灯光和陈设见[建筑与室内参考库](../blender-library/index.md)。按照片复刻时选[实物比对](../blender-workbench/SKILL.md)或[空间尺寸核对](../blender-reference-scene/SKILL.md)。
 
 ## 1. 本地 MCP 环境与防冲突配置
 
-- **端口分配（关键）**：SketchUp `su_mcp` 默认监听 `127.0.0.1:9876`，`mcp-for-blender` 默认也是 `9876`。两者同时运行时，SketchUp 保持 `9876`，Blender MCP 固定用 `9877`。
-  1. 运行 `uvx mcp-for-blender install-addon` 安装 Blender 插件（位于 `~/Library/Application Support/Blender/<版本>/scripts/addons/`），在 Blender 偏好设置中启用，并把插件端口设为 `9877`。
-  2. 在客户端注册名为 `blender` 的 MCP：`uvx` 写绝对路径，参数为 `mcp-for-blender --port 9877`，并设环境变量 `BLENDER_PORT=9877`。各客户端的命令和超时设置见[客户端配置](client-setup.md#mcp-注册)。
-  3. 运行 `uvx mcp-for-blender update` 后，插件端口可能恢复默认值。此时在桌面 Blender 右侧 `N` 面板的 **MCP for Blender** 中把 Port 改回 `9877`。
-- **端口安全**：两个桥接端口都没有身份验证，只监听 `127.0.0.1`。
+SketchUp 桥用 9876，桌面 Blender 桥用 9877，可选 Blender Lab 独立会话用 9878。安装、协议检查、端口冲突和回退见 [Blender MCP](blender-mcp.md)。后台出图无需启动这些服务。
 
 ## 2. 从 SKP 导出中间文件
 
@@ -57,11 +53,11 @@ python3 "$skill_dir/scripts/blender_render.py" "/path/to/scene.blend" \
 ```
 
 - 常用参数：`--info`、`--camera <名称|auto|birdseye>`、`--engine CYCLES|BLENDER_EEVEE`、`--samples`、`--width` / `--height`、`--exposure`、`--sky-strength`、`--no-sky`。
-- 若需桌面人工继续调整，运行 `open -a Blender /path/to/scene.blend`；Blender 打开后 MCP `9877` 会自动连上。
+- 若需桌面人工继续调整，运行 `open -a Blender /path/to/scene.blend`；启动后用 `get_addon_status` 核对协议与端口，再用 `get_scene_info` 确认场景。
 
 ## 5. 验收核对与全套子技能路由
 
 - 自检：`python3 "$skill_dir/scripts/blender_render.py" --self-test` 返回 `SELF_TEST_OK`。Blender 不在默认位置时，设 `BLENDER_BIN` 为其可执行文件。
 - 数据回读：核对 `BLENDER_OK:` JSON（网格/材质/相机/边界框/是否命中 `METAL`）或 Live `get_scene_info` / `blender-skills/blender-core/scripts/env_report.py`。
-- 视觉检查：Live 模式用 `look`，批量出图先确认进程退出码为 0，再打开本轮 PNG（或调用 `blender-skills/blender-asset-qa/scripts/qa_check.py` 与 `review_shots.py` 做几何/法线/UV/贴图审计）。
+- 视觉检查：Live 模式用 `look`，批量出图确认进程成功后查看本轮 PNG 和目标部位裁图。几何、法线、UV 和贴图另外做[资产检查](../blender-skills/blender-asset-qa/SKILL.md)。
 - 需要细分任务（如 `blender-pbr-materials`、`blender-lighting-lookdev`、`blender-time-of-day`、`blender-geometry-nodes`、`blender-rendering` 等）时，从 [blender-core](../blender-skills/blender-core/SKILL.md) 按表路由加载对应子技能；运行其内置脚本时以 `<skill_dir>/blender-skills` 作为 `<skills_dir>`（目录约定见[客户端配置](client-setup.md#技能目录)）。
