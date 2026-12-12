@@ -1,7 +1,8 @@
 """Render a multi-angle review contact sheet (headless-safe Workbench) for visual QA.
 
 Modes: solid (studio light + cavity), random (color per object/part -> spot detached
-parts), wire (black wireframe over solid -> topology), material (texture/material colors).
+parts), wire (black wireframe over solid -> topology), material (image textures when any material has one,
+else viewport material colors; with a mix, untextured parts show their viewport color, so check slots too).
 Usage:
   blender -b f.blend -P review_shots.py -- [--objects A B] [--out //review.png]
       [--views front right back left top three_quarter] [--mode solid|random|wire|material] [--res 512]
@@ -32,6 +33,13 @@ def _bounds(obs):
     return (lo + hi) / 2, max((hi - lo).length / 2, 1e-3)
 
 
+def _has_image_textures(obs):
+    """True if any material on `obs` has an Image Texture node with an image (viewport colors would lie)."""
+    return any(n.type == "TEX_IMAGE" and n.image
+               for o in obs for sl in o.material_slots if sl.material and sl.material.node_tree
+               for n in sl.material.node_tree.nodes)
+
+
 def run(objects=None, out="", views=None, mode="solid", res=512, **_):
     bx.object_mode()
     obs = bx.objects(objects, types=("MESH", "CURVE", "FONT", "SURFACE", "CURVES", "VOLUME"))
@@ -39,7 +47,7 @@ def run(objects=None, out="", views=None, mode="solid", res=512, **_):
         raise ValueError("nothing to render")
     views = views or ["front", "right", "top", "three_quarter"]
     sc = bpy.context.scene
-    out = bpy.path.abspath(out) if out else os.path.join(
+    out = os.path.abspath(bpy.path.abspath(out)) if out else os.path.join(
         os.path.dirname(bpy.data.filepath) or tempfile.gettempdir(), "review_sheet.png")
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 
@@ -49,20 +57,31 @@ def run(objects=None, out="", views=None, mode="solid", res=512, **_):
                  fp=r.filepath, cam=sc.camera, light=sh.light, color=sh.color_type,
                  cavity=sh.show_cavity, outline=sh.show_object_outline, transp=r.film_transparent)
     hidden = {o: o.hide_render for o in sc.objects}
+    colors = {o: tuple(o.color) for o in obs if mode == "wire" and o.type == "MESH"}
+    settings = r.image_settings
+    media = getattr(settings, "media_type", None)
+    fmt, channels, depth = settings.file_format, settings.color_mode, settings.color_depth
+    compositing, sequencer, border = r.use_compositing, r.use_sequencer, r.use_border
+    aspect = r.pixel_aspect_x, r.pixel_aspect_y
     temp = []
     try:
         for o in sc.objects:
             o.hide_render = o not in obs
         r.engine = "BLENDER_WORKBENCH"
+        r.use_compositing = r.use_sequencer = r.use_border = False
+        r.pixel_aspect_x = r.pixel_aspect_y = 1.0
         r.resolution_x = r.resolution_y = res
         r.resolution_percentage = 100
         r.film_transparent = False
-        r.image_settings.media_type = "IMAGE"
+        if hasattr(r.image_settings, "media_type"):  # 5.x only; 4.2 needs file_format alone
+            r.image_settings.media_type = "IMAGE"
         r.image_settings.file_format = "PNG"
         sh.light = "STUDIO"
         sh.show_cavity = mode in ("solid", "wire")
         sh.show_object_outline = True
         sh.color_type = {"random": "RANDOM", "material": "MATERIAL", "wire": "OBJECT"}.get(mode, "SINGLE")
+        if mode == "material" and _has_image_textures(obs):
+            sh.color_type, sh.light = "TEXTURE", "FLAT"  # real texture colors, no studio lighting tint
         if mode == "wire":
             wire_t = _bounds(obs)[1] * 0.006
             for o in obs:
@@ -94,7 +113,8 @@ def run(objects=None, out="", views=None, mode="solid", res=512, **_):
             cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
             p = os.path.splitext(out)[0] + f"_{v}.png"
             r.filepath = p
-            bpy.ops.render.render(write_still=True)
+            if bpy.ops.render.render(write_still=True) != {"FINISHED"} or not os.path.isfile(p):
+                raise RuntimeError(f"review render failed: {p}")
             paths.append(p)
 
         # tile into a contact sheet
@@ -127,6 +147,14 @@ def run(objects=None, out="", views=None, mode="solid", res=512, **_):
                 bpy.data.cameras.remove(data)
         for o, h in hidden.items():
             o.hide_render = h
+        for o, color in colors.items():
+            o.color = color
+        if media is not None:
+            settings.media_type = media
+        settings.file_format = fmt
+        settings.color_mode, settings.color_depth = channels, depth
+        r.use_compositing, r.use_sequencer, r.use_border = compositing, sequencer, border
+        r.pixel_aspect_x, r.pixel_aspect_y = aspect
         r.engine, r.resolution_x, r.resolution_y = saved["engine"], saved["rx"], saved["ry"]
         r.resolution_percentage, r.filepath, sc.camera = saved["pct"], saved["fp"], saved["cam"]
         r.film_transparent = saved["transp"]
