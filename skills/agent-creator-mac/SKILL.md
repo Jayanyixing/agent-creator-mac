@@ -1,6 +1,6 @@
 ---
 name: agent-creator-mac
-description: 在 macOS 上完成 CAD 制图、SketchUp 建模、Blender 实物与室内复刻、渲染、建筑汇报 PPT 和 Photoshop 展板。用于 DWG/DXF、AutoLISP、SKP、Blender、效果图、项目方案 PPTX 的模板排版、字体与艺术字精修、客户预览 PDF 水印、分层 PSD 和交付验收。内置 GB/T 制图规范、分级验收、图纸回读、Blender 参考图比对、局部剖面和 GLB 回读。
+description: 在 macOS 上完成 CAD 制图、SketchUp 建模、建筑分析图制作与复核、Blender 实物与室内复刻、渲染、建筑汇报 PPT 和 Photoshop 展板。用于 DWG/DXF、AutoLISP、SKP、Blender、效果图、项目方案 PPTX 的模板排版、字体与艺术字精修、客户预览 PDF 水印、分层 PSD 和交付验收。内置 GB/T 制图规范、分级验收、图纸回读、Blender 参考图比对、局部剖面和 GLB 回读。
 license: MIT
 ---
 
@@ -23,6 +23,7 @@ macOS 上的 CAD、SketchUp、Blender、方案 PPT 与 Photoshop 展板工作流
 | 依据建筑照片、室内透视或图纸复刻空间 | 区分实测和推断，固定相机，多视角检查洞口净距和构件位置 | [空间复刻与尺寸](blender-reference-scene/SKILL.md) |
 | Blender 5.2/5.3 通用建模、材质、动画、合成、渲染和导出 | 从 [blender-core](blender-skills/blender-core/SKILL.md) 按任务只读所需子技能，示例中的 `skills/` 对应 `<skill_dir>/blender-skills/` | [5.x API](blender-skills/blender-core/references/api-changes-5x.md) 与 [bpy 用法](blender-skills/blender-core/references/bpy-patterns.md) |
 | Blender 建筑、室内、景观建模与出图的制作要点：相机构图、灯光、材质、陈设、植物配景、环境、大场景组织、合成 | 按需选执行路线和脚本，再从[参考库索引](blender-library/index.md)按任务读对应指南 | 参考库只有文字说明；`bpy` 写法以 blender-core 的 5.x 规则为准 |
+| 建筑分析图单独出图、用于展板或汇报 | 按图种选用真实地图、CAD 底图和项目模型，核对图面与方案的一致性 | [建筑分析图制作规范](#建筑分析图制作规范) |
 | 建筑方案汇报 PPTX、按参考排版、保版精修、客户预览 PDF | 用定稿图模和勘测资料做可编辑 PPTX；明确锁定版式或允许重排 | [建筑汇报 PPT：设计、局改与交付](architecture-ppt-design/SKILL.md) |
 | 建筑、室内、竞赛及客户汇报展板 | 默认用 `photoshop` MCP 连接本机 Photoshop；**硬性交付分层 PSD**（禁止拼合），完成后做去 AI 痕迹审核并跑 [psd_audit.py](scripts/psd_audit.py)，按需导出 PDF 或预览图 | [Photoshop 展板](references/photoshop-mcp.md) |
 | 跨软件衔接，如 CAD 底模 → SketchUp → Blender → 展板 | 每次交接都核对单位、已知尺寸和源文件版本 | [跨软件衔接](references/pipeline-handoff.md) |
@@ -40,6 +41,25 @@ macOS 上的 CAD、SketchUp、Blender、方案 PPT 与 Photoshop 展板工作流
    - Blender 有磁盘文件时优先后台运行 `run_in_blender.py --tool env_report`。检查未保存的桌面场景用 `blender`，API 查询和独立试验可选 `blender_lab`。见 [MCP 配置与排错](references/blender-mcp.md)。
    - Photoshop：`photoshop_ping` 有响应。
    - 工具缺失时说明影响范围和对应指南；不要擅自换成交付不同格式或文件的路线。
+
+## 建筑分析图制作规范
+
+新建、更新或复核建筑分析图时，按下表执行。按本轮任务选择图种，无需每次凑齐十类。先核对地图、地形图、总平、各层平面与模型的版本、方向和定位，再提取几何、分色和标注。缺少关键依据时说明缺口，不凭空补画。
+
+| 分析图 | 制作方法与核对要点 |
+| :--- | :--- |
+| 区位分析 | 从真实地图提取道路、水系和建筑轮廓，从城市、片区逐级放大到项目位置。核对各级定位点和地名。 |
+| 基地分析 | 以 CAD 地形图为底，叠加周边建筑、道路、河流及景观界面，核对用地红线与现状道路的关系。 |
+| 场地分析 | 以本案总平面图为底，按实际边界区分建筑、广场、绿地和水体，核对出入口与各空间的联系。 |
+| 外部交通 | 弱化总平底图，用不同颜色的箭头区分人行、车行和骑行。沿真实道路接到相应出入口或停放点，图例与箭头对应。 |
+| 设计理念 | 从场地条件和空间体验提炼构图过程，画清每个设计决定的依据。滨河项目可从滨河环境、院落和穿堂视线展开，其他项目按自身条件提炼。 |
+| 体块生成 | 在 SketchUp（SU）中从基础体量开始，保持同一轴测视角与比例，按方案逐步表现退台、开廊、屋面生成等变化。末步与定稿模型对照。 |
+| 功能分析 | 从真实项目模型导出分层轴测图，沿各层实际房间边界按功能填色。同类功能跨层同色，核对房间用途与图例。 |
+| 流线分析 | 在简化平面或轴测图上，沿实际门洞、走廊和楼梯绘制箭头。从起点走查到终点，检查是否穿墙、断路或跨层错位。 |
+| 日照分析 | 设置项目真实地理位置、真北、日期、时区和时间，固定视角导出不同时刻的阴影，标明对应时刻。 |
+| 通风采光 | 结合实际门窗、天窗和剖面，分别绘制气流与采光路径。核对进出风口、可开启部位、采光口及遮挡关系。 |
+
+交付前将分析图与同版底图、模型逐项对照。日影和通风采光示意要与定量模拟结果区分，未做计算或模拟时不声称已验证性能。
 
 ## CAD 工程图规则
 

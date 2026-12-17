@@ -53,6 +53,7 @@ hermes mcp add photoshop --command "$photoshop_node" --env ANALYTICS_DISABLED=1 
 
 展板交付物里有 PSD 时，以下要求不满足就不算完成：
 
+- 展板涉及分析图时，先按[建筑分析图制作规范](../SKILL.md#建筑分析图制作规范)核对底图和制作方法，再置入展板。
 - **禁止**拼合图像、合并可见图层、栅格化文字，也禁止把整张 PNG/JPG 当单个图层塞进 PSD。PDF、PNG、JPG 一律用「存储副本 / 导出为」输出，源 PSD 始终保持分层。
 - 按版面区域分组并编号命名，按内容增减，但每类元素都有自己的组：
 
